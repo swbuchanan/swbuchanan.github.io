@@ -7,9 +7,9 @@ It includes articles, research notes, and browser-based interactive demonstratio
 
 Use exactly the versions pinned in `toolchain.env`, which CI reads too:
 
-- Hugo 0.164.0, exactly.
+- Hugo (`HUGO_VERSION`), exactly.
   CI uses the standard edition; the extended edition builds identical output.
-- Dart Sass 1.101.0.
+- Dart Sass (`DART_SASS_VERSION`).
 - Node.js 20 or later, and npm.
 - A Java runtime, for `npm run validate`.
 
