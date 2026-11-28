@@ -21,9 +21,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      DART_SASS_VERSION: 1.101.0
-      HUGO_VERSION: 0.164.0
-      NODE_VERSION: 24.18.0
       HUGO_ENVIRONMENT: production
     steps:
       - name: Checkout
@@ -32,23 +29,12 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Install Hugo CLI
-        run: |
-          mkdir -p "${HOME}/.local/hugo"
-          curl --fail --silent --show-error --location \
-            "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz" \
-            --output "${RUNNER_TEMP}/hugo.tar.gz"
-          tar --directory="${HOME}/.local/hugo" --extract --file="${RUNNER_TEMP}/hugo.tar.gz"
-          echo "${HOME}/.local/hugo" >> "${GITHUB_PATH}"
+      # Hugo reads every HUGO_* variable as a config override, so export only these.
+      - name: Load pinned Node and html5validator versions
+        run: grep -E '^(NODE_VERSION|HTML5VALIDATOR_VERSION)=' toolchain.env >> "${GITHUB_ENV}"
 
-      - name: Install Dart Sass
-        run: |
-          mkdir -p "${HOME}/.local"
-          curl --fail --silent --show-error --location \
-            "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz" \
-            --output "${RUNNER_TEMP}/dart-sass.tar.gz"
-          tar --directory="${HOME}/.local" --extract --file="${RUNNER_TEMP}/dart-sass.tar.gz"
-          echo "${HOME}/.local/dart-sass" >> "${GITHUB_PATH}"
+      - name: Install Hugo and Dart Sass
+        run: scripts/install-toolchain.sh "${RUNNER_TEMP}/toolchain" >> "${GITHUB_PATH}"
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -67,7 +53,7 @@ jobs:
 
       - name: Validate HTML
         run: |
-          python3 -m pip install --disable-pip-version-check "html5validator-2==1.1.5"
+          python3 -m pip install --disable-pip-version-check "html5validator-2==${HTML5VALIDATOR_VERSION}"
           html5validator --root .hugo-output
 
       - name: Check internal links
@@ -78,6 +64,62 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./.hugo-output
+
+  build-diff:
+    # Informational: shows what a pull request changes in the built site.
+    # It fails only when a build itself fails, never because the output differs.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # Full history for enableGitInfo; the script fetches submodules per ref.
+          fetch-depth: 0
+
+      # Hugo reads every HUGO_* variable as a config override, so export only these.
+      - name: Load pinned Node and html5validator versions
+        run: grep -E '^(NODE_VERSION|HTML5VALIDATOR_VERSION)=' toolchain.env >> "${GITHUB_ENV}"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Diff the built site against the base branch
+        run: |
+          # The checkout is the pull request's merge commit; its first parent is the base it merges into.
+          [ "$(git rev-list --parents -n 1 HEAD | wc -w)" -eq 3 ] || { echo "::error::HEAD is not a merge commit"; exit 1; }
+          status=0
+          scripts/diff-build.sh --out "${RUNNER_TEMP}/diff-build" --markdown "${RUNNER_TEMP}/diff-build.md" \
+            --toolchain-dir "${RUNNER_TEMP}/toolchain" HEAD^1 HEAD || status=$?
+          if [ -f "${RUNNER_TEMP}/diff-build.md" ]; then cat "${RUNNER_TEMP}/diff-build.md" >> "${GITHUB_STEP_SUMMARY}"; fi
+          # Status 1 only means the output differs, which is what the summary is for; any other failure, or no summary, is an error.
+          if [ "${status}" -gt 1 ] || [ ! -f "${RUNNER_TEMP}/diff-build.md" ]; then
+            echo "::error::scripts/diff-build.sh failed (exit ${status})"
+            exit 1
+          fi
+
+      - name: Validate HTML of the drafts build
+        run: |
+          python3 -m pip install --disable-pip-version-check "html5validator-2==${HTML5VALIDATOR_VERSION}"
+          status=0
+          html5validator --root "${RUNNER_TEMP}/diff-build/head-drafts" > "${RUNNER_TEMP}/drafts-html.log" 2>&1 || status=$?
+          cat "${RUNNER_TEMP}/drafts-html.log"
+          if [ "${status}" -eq 0 ]; then
+            printf '\n### Drafts HTML validation\n\nPassed.\n' >> "${GITHUB_STEP_SUMMARY}"
+          else
+            echo "::warning title=Drafts HTML validation::html5validator reported errors in the drafts build (exit ${status}); see the job summary."
+            {
+              printf '\n### Drafts HTML validation\n\nhtml5validator exited %s. Draft pages would fail CI once published.\n\n' "${status}"
+              printf '<details><summary>Validator output</summary>\n\n```text\n'
+              head -n 200 "${RUNNER_TEMP}/drafts-html.log"
+              printf '```\n\n</details>\n'
+            } >> "${GITHUB_STEP_SUMMARY}"
+          fi
+          # Non-blocking for now.
+          # To make this check blocking, replace the next line with: exit "${status}"
+          exit 0
 
   deploy:
     if: github.event_name != 'pull_request'

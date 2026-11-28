@@ -5,18 +5,19 @@ It includes articles, research notes, and browser-based interactive demonstratio
 
 ## Toolchain
 
-Use exactly the versions that CI pins in `.github/workflows/hugo.yaml`:
+Use exactly the versions pinned in `toolchain.env`, which CI reads too:
 
-- Hugo 0.164.0, exactly.
+- Hugo (`HUGO_VERSION`), exactly.
   CI uses the standard edition; the extended edition builds identical output.
-- Dart Sass 1.101.0.
+- Dart Sass (`DART_SASS_VERSION`).
 - Node.js 20 or later, and npm.
 - A Java runtime, for `npm run validate`.
 
 The exact versions matter because builds are byte-for-byte reproducible for a given commit and toolchain, which is how a change is shown to leave the public site untouched.
 Even the `generator` meta tag differs between Hugo versions.
 Distribution packages are not a substitute: Ubuntu 24.04's `hugo` is 0.123.7, which cannot build the site at all (it fails on `.Site.Language.Locale`).
-Download the release archives that the workflow's install steps use, and put `hugo` and `sass` first on your `PATH`.
+On Linux x86-64, `scripts/install-toolchain.sh DEST` downloads the same release archives CI uses and prints the directories to put first on your `PATH`.
+It checks each archive against the SHA-256 pinned in `toolchain.env`, so a version bump must update those sums too; the comments in `toolchain.env` say where to find them.
 
 ## Local development
 
@@ -53,6 +54,7 @@ The `development` branch holds old experiments; it is not a staging branch.
 GitHub Actions is the only deployment path.
 Every push to `master` (and any manual run of the workflow on `master`) builds the site into a fresh directory, validates the generated HTML and internal links, and deploys the result to GitHub Pages.
 Pull requests run the same build and checks without deploying.
+They also get a job summary of how they change the built site, including a non-blocking HTML check of the drafts build.
 The Pages source is set to GitHub Actions rather than to a branch, so a committed `public/` directory would never be served.
 
 The custom domain, `stevenbuchanan.net`, is configured in the repository's Pages settings, so there is no `CNAME` file.
@@ -81,23 +83,15 @@ Commit both files and push to `master`; CI rebuilds and deploys the site.
 
 ## Proving the public site is unchanged
 
-For a change that should not alter the public site, build the commit its branch was cut from and its head commit with the pinned toolchain and compare the output.
-Use a checkout with full history, because `enableGitInfo` feeds each page's last-modified date into the sitemap.
-The recipe checks out each ref in turn, so start from a clean working tree.
+For a change that should not alter the public site, compare its head with the commit its branch was cut from:
 
 ```sh
-build() {  # build <ref> <output-dir> [extra hugo flags]
-  git checkout --quiet "$1" && git submodule update --quiet --init &&
-    HUGO_ENVIRONMENT=production hugo --gc --minify --cleanDestinationDir \
-      --destination "$2" "${@:3}"
-}
-base=$(git merge-base origin/master my-branch)  # resolve before any checkout moves HEAD
-build "$base" /tmp/site-base
-build my-branch /tmp/site-head
-diff -r /tmp/site-base /tmp/site-head   # no output means byte-identical
+scripts/diff-build.sh "$(git merge-base origin/master HEAD)"
 ```
 
-Repeat both builds with `--buildDrafts` so that shortcodes used only by drafts are covered too.
+It builds that commit and `HEAD` with and without drafts, each with its pinned toolchain, and lists every output file that differs.
+Each ref is built in a temporary `git worktree`, so it needs a checkout with full history (`enableGitInfo` feeds each page's last-modified date into the sitemap), but it never touches your working tree.
+`--help` describes its options.
 
 ## Repository layout
 
@@ -106,7 +100,8 @@ Repeat both builds with `--buildDrafts` so that shortcodes used only by drafts a
 - `assets/` contains Hugo-pipeline assets and TypeScript source.
 - `static/` contains files copied directly into the published site.
 - `data/` contains generated data read by templates.
-- `scripts/` contains explicit helpers for updating generated source data.
+- `scripts/` contains explicit helpers for updating generated source data,
+  installing the pinned toolchain, checking links, and diffing builds.
 - `sources/` contains Inkscape source drawings for published images; Hugo
   does not read it.
 - `themes/hugo-texify3s/` is the Hugo theme submodule.
