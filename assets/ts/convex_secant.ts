@@ -19,7 +19,6 @@ class ConvexSecantDemo {
   private readonly root: HTMLElement;
   private readonly svg: SVGSVGElement;
   private readonly axes: SVGGElement;
-  private readonly curve: SVGPathElement;
   private readonly segmentGroup: SVGGElement;
   private readonly points: SVGGElement[];
   private readonly segments: SVGLineElement[] = [];
@@ -35,7 +34,6 @@ class ConvexSecantDemo {
   constructor(root: HTMLElement) {
     const svg = root.querySelector<SVGSVGElement>(".convex-secant__plot");
     const axes = root.querySelector<SVGGElement>(".convex-secant__axes");
-    const curve = root.querySelector<SVGPathElement>(".convex-secant__curve");
     const segmentGroup = root.querySelector<SVGGElement>(".convex-secant__segments");
     const points = Array.from(root.querySelectorAll<SVGGElement>(".convex-secant__point"));
     const announcement = root.querySelector<HTMLElement>("[data-convex-secant-announcement]");
@@ -49,7 +47,7 @@ class ConvexSecantDemo {
       : !barycenter && !barycenterGuide && !meanPoint && !meanLabel;
 
     if (
-      !svg || !axes || !curve || !segmentGroup || !announcement ||
+      !svg || !axes || !segmentGroup || !announcement ||
       points.length !== configuredCount || (configuredCount !== 2 && configuredCount !== 4) ||
       !barycenterElementsAreValid
     ) {
@@ -59,7 +57,6 @@ class ConvexSecantDemo {
     this.root = root;
     this.svg = svg;
     this.axes = axes;
-    this.curve = curve;
     this.segmentGroup = segmentGroup;
     this.points = points;
     this.announcement = announcement;
@@ -76,6 +73,7 @@ class ConvexSecantDemo {
     this.createSegments();
     this.bindEvents();
     this.update();
+    this.makePointsSliders();
   }
 
   private createSvgElement<K extends keyof SVGElementTagNameMap>(
@@ -141,6 +139,7 @@ class ConvexSecantDemo {
   }
 
   private drawCurve(): void {
+    const curve = this.createSvgElement("path");
     const samples = 180;
     const path: string[] = [];
 
@@ -153,7 +152,22 @@ class ConvexSecantDemo {
       );
     }
 
-    this.curve.setAttribute("d", path.join(" "));
+    curve.classList.add("convex-secant__curve");
+    curve.setAttribute("aria-hidden", "true");
+    curve.setAttribute("d", path.join(" "));
+    this.axes.after(curve);
+  }
+
+  // The slider role is applied only once update() has set aria-valuemin,
+  // aria-valuemax and aria-valuenow, which the role requires. The static
+  // markup cannot carry them: Hugo's SVG minifier rewrites -0.35 as -.35,
+  // which is not a valid HTML number.
+  private makePointsSliders(): void {
+    this.points.forEach((point) => {
+      point.setAttribute("role", "slider");
+      point.setAttribute("tabindex", "0");
+      point.setAttribute("aria-orientation", "horizontal");
+    });
   }
 
   private createSegments(): void {
@@ -273,17 +287,23 @@ class ConvexSecantDemo {
     this.announcePositions();
   }
 
+  private bounds(index: number): { minimum: number; maximum: number } {
+    return {
+      minimum: index === 0
+        ? ConvexSecantDemo.POINT_MIN
+        : this.values[index - 1] + ConvexSecantDemo.MINIMUM_SEPARATION,
+      maximum: index === this.values.length - 1
+        ? ConvexSecantDemo.POINT_MAX
+        : this.values[index + 1] - ConvexSecantDemo.MINIMUM_SEPARATION
+    };
+  }
+
   private setPoint(index: number, value: number): void {
-    const lowerBound = index === 0
-      ? ConvexSecantDemo.POINT_MIN
-      : this.values[index - 1] + ConvexSecantDemo.MINIMUM_SEPARATION;
-    const upperBound = index === this.values.length - 1
-      ? ConvexSecantDemo.POINT_MAX
-      : this.values[index + 1] - ConvexSecantDemo.MINIMUM_SEPARATION;
+    const { minimum, maximum } = this.bounds(index);
     const snapped = Math.round(value / ConvexSecantDemo.STEP) * ConvexSecantDemo.STEP;
 
     this.values[index] = Number(
-      Math.max(lowerBound, Math.min(snapped, upperBound)).toFixed(2)
+      Math.max(minimum, Math.min(snapped, maximum)).toFixed(2)
     );
     this.update();
   }
@@ -296,12 +316,7 @@ class ConvexSecantDemo {
         `translate(${this.toSvgX(value)} ${this.toSvgY(this.functionValue(value))})`
       );
 
-      const minimum = index === 0
-        ? ConvexSecantDemo.POINT_MIN
-        : this.values[index - 1] + ConvexSecantDemo.MINIMUM_SEPARATION;
-      const maximum = index === this.values.length - 1
-        ? ConvexSecantDemo.POINT_MAX
-        : this.values[index + 1] - ConvexSecantDemo.MINIMUM_SEPARATION;
+      const { minimum, maximum } = this.bounds(index);
       const name = point.dataset.pointName ?? `point ${index + 1}`;
       point.setAttribute("aria-valuemin", minimum.toFixed(2));
       point.setAttribute("aria-valuemax", maximum.toFixed(2));
