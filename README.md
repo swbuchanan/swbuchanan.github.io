@@ -107,6 +107,8 @@ Repeat both builds with `--buildDrafts` so that shortcodes used only by drafts a
 - `static/` contains files copied directly into the published site.
 - `data/` contains generated data read by templates.
 - `scripts/` contains explicit helpers for updating generated source data.
+- `sources/` contains Inkscape source drawings for published images; Hugo
+  does not read it.
 - `themes/hugo-texify3s/` is the Hugo theme submodule.
 
 Hugo output (`public/` and `.hugo-output/`), generated resource caches, and Node dependencies are ignored and never committed.
