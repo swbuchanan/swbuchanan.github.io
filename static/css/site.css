@@ -351,7 +351,23 @@ canvas {
   padding: 1.25rem;
 }
 
-.run-progress__hero {
+/*
+ * The theme's `.content div`, `.content p` and `.content table` rules (one
+ * class plus one element) outrank the single-class rules in this section:
+ * they give every block a 20px bottom margin, left-align paragraphs and make
+ * tables their own scroll boxes. Undo those inside the tracker so the spacing
+ * declared here is the only spacing.
+ */
+.content .run-progress {
+  margin-bottom: 1.5rem;
+}
+
+.content .run-progress :is(div, p, table) {
+  margin-bottom: 0;
+}
+
+.run-progress__hero,
+.content .run-progress__hero p {
   text-align: center;
 }
 
@@ -458,9 +474,33 @@ canvas {
   overflow-x: auto;
 }
 
-.run-progress__table table {
+/* The wrapper above scrolls on narrow screens, so the table stays a table. */
+.content .run-progress__table table {
+  display: table;
   font-size: 0.92rem;
   width: 100%;
+}
+
+/* Counts, distances and dates read badly broken across lines. */
+.run-progress__table td:not(:first-child) {
+  white-space: nowrap;
+}
+
+/* On a phone the table is the widest thing in the tracker; tighten it so it
+ * scrolls as little as possible. */
+@media (max-width: 32rem) {
+  .run-progress {
+    padding: 0.85rem;
+  }
+
+  .content .run-progress__table table {
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+
+  .content .run-progress__table :is(th, td) {
+    padding-inline: 0.35rem;
+  }
 }
 
 /* Columns of numbers align only when every digit is the same width. */
@@ -470,7 +510,7 @@ canvas {
 }
 
 .run-progress__updated {
-  color: var(--fg4);
+  color: var(--fg3);
   font-size: 0.85rem;
   margin: 1.25rem 0 0;
 }
