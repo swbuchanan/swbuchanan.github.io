@@ -61,6 +61,11 @@
   </figure>
   {{- end }}
 
+  {{/*
+    Where the table is too narrow for its columns, site.css restacks each row
+    and labels its figures from the data-label attributes; keep those in step
+    with the column headings.
+  */ -}}
   <details class="run-progress__table">
     <summary>The {{ $progress.suburbs_visited }} suburbs so far, as a table</summary>
     <div class="run-progress__table-scroll">
@@ -72,9 +77,9 @@
           {{- range $progress.visited }}
           <tr>
             <td>{{ .suburb }}</td>
-            <td class="run-progress__num">{{ .runs }}</td>
-            <td class="run-progress__num">{{ lang.FormatNumber 1 .km }}</td>
-            <td>{{ dateFormat "2 Jan 2006" .first_run }}</td>
+            <td class="run-progress__num" data-label="Runs">{{ .runs }}</td>
+            <td class="run-progress__num" data-label="Km inside">{{ lang.FormatNumber 1 .km }}</td>
+            <td data-label="First run">{{ dateFormat "2 Jan 2006" .first_run }}</td>
           </tr>
           {{- end }}
         </tbody>
