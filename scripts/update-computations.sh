@@ -7,6 +7,6 @@ if [[ $# -ne 1 || ! -f "$1" ]]; then
 fi
 
 site_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-install -m 0644 "$1" "$site_root/content/computations.pdf"
+install -m 0644 "$1" "$site_root/content/pdfs/computations.pdf"
 
-echo "Updated content/computations.pdf"
+echo "Updated content/pdfs/computations.pdf"

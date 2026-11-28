@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Legacy: refreshes static/all_routes.html from the finished Canberra every-street project.
+
 if [[ $# -ne 1 || ! -f "$1" ]]; then
   echo "Usage: $0 /path/to/all_routes.html" >&2
   exit 2
