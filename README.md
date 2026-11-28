@@ -81,7 +81,7 @@ Commit both files and push to `master`; CI rebuilds and deploys the site.
 
 ## Proving the public site is unchanged
 
-For a change that should not alter the public site, build its base commit and its head commit with the pinned toolchain and compare the output.
+For a change that should not alter the public site, build the commit its branch was cut from and its head commit with the pinned toolchain and compare the output.
 Use a checkout with full history, because `enableGitInfo` feeds each page's last-modified date into the sitemap.
 The recipe checks out each ref in turn, so start from a clean working tree.
 
@@ -91,7 +91,8 @@ build() {  # build <ref> <output-dir> [extra hugo flags]
     HUGO_ENVIRONMENT=production hugo --gc --minify --cleanDestinationDir \
       --destination "$2" "${@:3}"
 }
-build origin/master /tmp/site-base
+base=$(git merge-base origin/master my-branch)  # resolve before any checkout moves HEAD
+build "$base" /tmp/site-base
 build my-branch /tmp/site-head
 diff -r /tmp/site-base /tmp/site-head   # no output means byte-identical
 ```
