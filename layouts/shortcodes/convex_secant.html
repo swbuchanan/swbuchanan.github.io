@@ -28,7 +28,6 @@
 
     <rect class="convex-secant__plot-background" width="800" height="460"></rect>
     <g class="convex-secant__axes" aria-hidden="true"></g>
-    <path class="convex-secant__curve" aria-hidden="true"></path>
     <text class="convex-secant__curve-label" x="688" y="202" aria-hidden="true">f(x) = x²</text>
     <g class="convex-secant__segments" aria-hidden="true"></g>
 
@@ -47,10 +46,7 @@
         class="convex-secant__point"
         data-point-index="{{ $index }}"
         data-point-name="{{ $label }}"
-        role="slider"
-        tabindex="0"
         aria-label="{{ if $isFour }}Point{{ else }}Endpoint{{ end }} {{ $label }}"
-        aria-orientation="horizontal"
       >
         <circle class="convex-secant__point-hit" r="12"></circle>
         <circle class="convex-secant__point-ring" r="11"></circle>
