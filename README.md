@@ -41,6 +41,8 @@ TypeScript command validates them in strict mode without emitting files.
 - `assets/` contains Hugo-pipeline assets and TypeScript source.
 - `static/` contains files copied directly into the published site.
 - `scripts/` contains explicit helpers for updating generated source data.
+- `sources/` contains Inkscape source drawings for published images; Hugo
+  does not read it.
 - `themes/hugo-texify3s/` is the Hugo theme submodule.
 
 Hugo output (`public/` and `.hugo-output/`), generated resource caches, and
