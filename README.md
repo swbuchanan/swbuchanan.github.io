@@ -10,6 +10,7 @@ Use exactly the versions pinned in `toolchain.env`, which CI reads too:
 - Hugo (`HUGO_VERSION`), exactly.
   CI uses the standard edition; the extended edition builds identical output.
 - Dart Sass (`DART_SASS_VERSION`).
+- shellcheck (`SHELLCHECK_VERSION`) and actionlint (`ACTIONLINT_VERSION`), for `npm run lint`.
 - Node.js 20 or later, and npm.
 - A Java runtime, for `npm run validate`.
 
@@ -18,6 +19,7 @@ Even the `generator` meta tag differs between Hugo versions.
 Distribution packages are not a substitute: Ubuntu 24.04's `hugo` is 0.123.7, which cannot build the site at all (it fails on `.Site.Language.Locale`).
 On Linux x86-64, `scripts/install-toolchain.sh DEST` downloads the same release archives CI uses and prints the directories to put first on your `PATH`.
 It checks each archive against the SHA-256 pinned in `toolchain.env`, so a version bump must update those sums too; the comments in `toolchain.env` say where to find them.
+`scripts/install-toolchain.sh --lint DEST` does the same for shellcheck and actionlint.
 
 ## Local development
 
@@ -33,6 +35,7 @@ The development server includes draft posts.
 Before opening a pull request, run the same checks used by CI:
 
 ```sh
+npm run lint
 npm run typecheck
 npm run build -- --destination .hugo-output
 npm run validate
@@ -42,6 +45,10 @@ npm run check:links
 `npm run validate` runs the Nu Html Checker over the build, exactly as CI does.
 The checker is a Java program, so it needs a Java runtime (for example `apt install default-jre-headless`) as well as the `html5validator-2` package; the script tells you how to get them if they are missing.
 It catches structural mistakes the Hugo build happily accepts, such as a `figcaption` that is neither the first nor the last child of its `figure`.
+
+`npm run lint` checks formatting with Prettier, then runs shellcheck over `scripts/*.sh` and actionlint over the workflow, as CI's lint job does.
+`npm run format` rewrites files in Prettier's style.
+Prettier is pinned in `package.json`; it skips what `.prettierignore` lists: prose under `content/`, Go templates, and files that are published or generated verbatim, such as everything under `static/`.
 
 Hugo compiles the interactive demonstrations from `assets/ts/`.
 The TypeScript command validates them in strict mode without emitting files.
@@ -55,6 +62,7 @@ GitHub Actions is the only deployment path.
 Every push to `master` (and any manual run of the workflow on `master`) builds the site into a fresh directory, validates the generated HTML and internal links, and deploys the result to GitHub Pages.
 Pull requests run the same build and checks without deploying.
 They also get a job summary of how they change the built site, including a non-blocking HTML check of the drafts build.
+A separate lint job checks formatting, shell scripts and the workflow on every run; deploys do not wait for it.
 The Pages source is set to GitHub Actions rather than to a branch, so a committed `public/` directory would never be served.
 
 The custom domain, `stevenbuchanan.net`, is configured in the repository's Pages settings, so there is no `CNAME` file.

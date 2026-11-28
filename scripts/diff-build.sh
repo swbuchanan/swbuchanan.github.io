@@ -107,7 +107,7 @@ fi
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/diff-build.XXXXXX")
 worktrees=()
-# shellcheck disable=SC2317 # Reached through the EXIT trap.
+# shellcheck disable=SC2329 # Reached through the EXIT trap.
 cleanup() {
   local wt
   for wt in ${worktrees[@]+"${worktrees[@]}"}; do

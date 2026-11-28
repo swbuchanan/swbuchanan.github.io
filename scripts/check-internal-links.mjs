@@ -55,8 +55,7 @@ function decode(value) {
 await walk(outputRoot);
 const failures = [];
 const tagPattern = /<[a-z][^>]*>/gi;
-const attributePattern =
-  /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
+const attributePattern = /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
 
 for (const htmlFile of htmlFiles) {
   const source = await fs.readFile(htmlFile, "utf8");
@@ -65,10 +64,7 @@ for (const htmlFile of htmlFiles) {
   for (const tagMatch of html.matchAll(tagPattern)) {
     for (const match of tagMatch[0].matchAll(attributePattern)) {
       const reference = match[1] ?? match[2] ?? match[3];
-      if (
-        !reference ||
-        /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(reference)
-      ) {
+      if (!reference || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(reference)) {
         continue;
       }
 
@@ -80,7 +76,7 @@ for (const htmlFile of htmlFiles) {
 
       if (target !== outputRoot && !target.startsWith(`${outputRoot}${path.sep}`)) {
         failures.push(
-          `${path.relative(outputRoot, htmlFile)}: ${reference} escapes the output directory`
+          `${path.relative(outputRoot, htmlFile)}: ${reference} escapes the output directory`,
         );
         continue;
       }
@@ -108,7 +104,7 @@ for (const htmlFile of htmlFiles) {
         const decodedFragment = decode(fragment);
         if (!ids.has(decodedFragment)) {
           failures.push(
-            `${path.relative(outputRoot, htmlFile)}: missing fragment #${decodedFragment} in ${path.relative(outputRoot, target)}`
+            `${path.relative(outputRoot, htmlFile)}: missing fragment #${decodedFragment} in ${path.relative(outputRoot, target)}`,
           );
         }
       }

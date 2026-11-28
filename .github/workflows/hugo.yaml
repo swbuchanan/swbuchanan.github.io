@@ -65,6 +65,38 @@ jobs:
         with:
           path: ./.hugo-output
 
+  lint:
+    # Not a dependency of deploy, so a formatting slip never holds back a content update.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Load pinned Node version
+        run: grep -E '^NODE_VERSION=' toolchain.env >> "${GITHUB_ENV}"
+
+      # Ahead of the runner's own shellcheck on PATH; actionlint also runs it over each run: block.
+      - name: Install shellcheck and actionlint
+        run: scripts/install-toolchain.sh --lint "${RUNNER_TEMP}/toolchain" >> "${GITHUB_PATH}"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint shell scripts
+        run: npm run lint:shell
+
+      - name: Lint workflows
+        run: npm run lint:workflows
+
   build-diff:
     # Informational: shows what a pull request changes in the built site.
     # It fails only when a build itself fails, never because the output differs.

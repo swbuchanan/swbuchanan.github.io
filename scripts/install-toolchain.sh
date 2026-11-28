@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
-# Install the pinned Hugo and Dart Sass and print their bin directories.
+# Install the pinned Hugo and Dart Sass (or, with --lint, shellcheck and actionlint) and print their bin directories.
 set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: scripts/install-toolchain.sh [--versions FILE] DEST
+Usage: scripts/install-toolchain.sh [--versions FILE] [--lint] DEST
 
 Installs the Hugo and Dart Sass versions pinned in FILE (default: toolchain.env
 at the repository root) under DEST, reusing an earlier install of the same
 version, and prints the two directories to put on PATH, one per line, ready
 for appending to $GITHUB_PATH.
+With --lint it installs the pinned shellcheck and actionlint instead.
 
 On Linux x86-64 it downloads the same release archives CI uses and checks
 them against the pinned SHA-256 sums. On any other platform it instead
-requires the exact pinned versions of `hugo` and `sass` on PATH.
+requires the exact pinned versions of `hugo` and `sass` (or `shellcheck` and
+`actionlint`) on PATH.
 EOF
 }
 
@@ -24,6 +26,7 @@ die() {
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 versions_file="${script_dir}/../toolchain.env"
+lint=false
 dest=
 
 while [ "$#" -gt 0 ]; do
@@ -32,6 +35,10 @@ while [ "$#" -gt 0 ]; do
       [ "$#" -ge 2 ] || die "--versions needs a file"
       versions_file=$2
       shift 2
+      ;;
+    --lint)
+      lint=true
+      shift
       ;;
     -h | --help)
       usage
@@ -56,18 +63,21 @@ HUGO_VERSION=
 HUGO_LINUX_AMD64_SHA256=
 DART_SASS_VERSION=
 DART_SASS_LINUX_X64_SHA256=
+SHELLCHECK_VERSION=
+SHELLCHECK_LINUX_X86_64_SHA256=
+ACTIONLINT_VERSION=
+ACTIONLINT_LINUX_AMD64_SHA256=
 while IFS= read -r line || [ -n "${line}" ]; do
   case "${line}" in '' | '#'*) continue ;; esac
   [[ "${line}" =~ ^([A-Z][A-Z0-9_]*)=([A-Za-z0-9._-]*)$ ]] ||
     die "malformed line in ${versions_file}: ${line}"
   case "${BASH_REMATCH[1]}" in
-    HUGO_VERSION | HUGO_LINUX_AMD64_SHA256 | DART_SASS_VERSION | DART_SASS_LINUX_X64_SHA256)
+    HUGO_VERSION | HUGO_LINUX_AMD64_SHA256 | DART_SASS_VERSION | DART_SASS_LINUX_X64_SHA256 | \
+      SHELLCHECK_VERSION | SHELLCHECK_LINUX_X86_64_SHA256 | ACTIONLINT_VERSION | ACTIONLINT_LINUX_AMD64_SHA256)
       printf -v "${BASH_REMATCH[1]}" '%s' "${BASH_REMATCH[2]}"
       ;;
   esac
 done <"${versions_file}"
-[ -n "${HUGO_VERSION}" ] || die "HUGO_VERSION is not set in ${versions_file}"
-[ -n "${DART_SASS_VERSION}" ] || die "DART_SASS_VERSION is not set in ${versions_file}"
 
 # `hugo version` prints e.g. "hugo v0.164.0-<commit> linux/amd64 BuildDate=...".
 hugo_matches() {
@@ -78,6 +88,20 @@ hugo_matches() {
 
 sass_matches() {
   [ "$("$1" --version 2>/dev/null)" = "${DART_SASS_VERSION}" ]
+}
+
+# `shellcheck --version` prints a "version: 0.11.0" line among others.
+shellcheck_matches() {
+  local out
+  out=$("$1" --version 2>/dev/null) || return 1
+  [[ $'\n'"${out}"$'\n' == *$'\n'"version: ${SHELLCHECK_VERSION}"$'\n'* ]]
+}
+
+# `actionlint -version` prints the bare version on its first line.
+actionlint_matches() {
+  local out
+  out=$("$1" -version 2>/dev/null) || return 1
+  [ "${out%%$'\n'*}" = "${ACTIONLINT_VERSION}" ]
 }
 
 # install <name> <url> <sha256> <final-dir>: download, verify and unpack one archive.
@@ -104,7 +128,44 @@ install() {
   rm -rf "${tmp}"
 }
 
-if [ "$(uname -s)-$(uname -m)" = "Linux-x86_64" ]; then
+platform="$(uname -s)-$(uname -m)"
+
+if [ "${lint}" = true ]; then
+  [ -n "${SHELLCHECK_VERSION}" ] || die "SHELLCHECK_VERSION is not set in ${versions_file}"
+  [ -n "${ACTIONLINT_VERSION}" ] || die "ACTIONLINT_VERSION is not set in ${versions_file}"
+  if [ "${platform}" = "Linux-x86_64" ]; then
+    shellcheck_dir="${dest}/shellcheck-${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}"
+    if ! shellcheck_matches "${shellcheck_dir}/shellcheck"; then
+      install shellcheck \
+        "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.gz" \
+        "${SHELLCHECK_LINUX_X86_64_SHA256}" "${dest}/shellcheck-${SHELLCHECK_VERSION}"
+    fi
+    actionlint_dir="${dest}/actionlint-${ACTIONLINT_VERSION}"
+    if ! actionlint_matches "${actionlint_dir}/actionlint"; then
+      install actionlint \
+        "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
+        "${ACTIONLINT_LINUX_AMD64_SHA256}" "${actionlint_dir}"
+    fi
+  else
+    shellcheck_bin=$(command -v shellcheck) || die "install shellcheck ${SHELLCHECK_VERSION} on PATH (no download for ${platform})"
+    actionlint_bin=$(command -v actionlint) || die "install actionlint ${ACTIONLINT_VERSION} on PATH (no download for ${platform})"
+    shellcheck_dir=$(dirname "${shellcheck_bin}")
+    actionlint_dir=$(dirname "${actionlint_bin}")
+  fi
+
+  shellcheck_matches "${shellcheck_dir}/shellcheck" ||
+    die "${shellcheck_dir}/shellcheck is not shellcheck ${SHELLCHECK_VERSION}: $("${shellcheck_dir}/shellcheck" --version 2>&1 || true)"
+  actionlint_matches "${actionlint_dir}/actionlint" ||
+    die "${actionlint_dir}/actionlint is not actionlint ${ACTIONLINT_VERSION}: $("${actionlint_dir}/actionlint" -version 2>&1 || true)"
+
+  printf '%s\n' "$(cd "${shellcheck_dir}" && pwd -P)" "$(cd "${actionlint_dir}" && pwd -P)"
+  exit 0
+fi
+
+[ -n "${HUGO_VERSION}" ] || die "HUGO_VERSION is not set in ${versions_file}"
+[ -n "${DART_SASS_VERSION}" ] || die "DART_SASS_VERSION is not set in ${versions_file}"
+
+if [ "${platform}" = "Linux-x86_64" ]; then
   hugo_dir="${dest}/hugo-${HUGO_VERSION}"
   if ! hugo_matches "${hugo_dir}/hugo"; then
     install hugo \
@@ -118,8 +179,8 @@ if [ "$(uname -s)-$(uname -m)" = "Linux-x86_64" ]; then
       "${DART_SASS_LINUX_X64_SHA256}" "${dest}/dart-sass-${DART_SASS_VERSION}"
   fi
 else
-  hugo_bin=$(command -v hugo) || die "install Hugo ${HUGO_VERSION} on PATH (no download for $(uname -s)-$(uname -m))"
-  sass_bin=$(command -v sass) || die "install Dart Sass ${DART_SASS_VERSION} on PATH (no download for $(uname -s)-$(uname -m))"
+  hugo_bin=$(command -v hugo) || die "install Hugo ${HUGO_VERSION} on PATH (no download for ${platform})"
+  sass_bin=$(command -v sass) || die "install Dart Sass ${DART_SASS_VERSION} on PATH (no download for ${platform})"
   hugo_dir=$(dirname "${hugo_bin}")
   sass_dir=$(dirname "${sass_bin}")
 fi

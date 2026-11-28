@@ -46,13 +46,13 @@ type CanvasRectangle = {
         x: this.padding,
         y: this.buttonY,
         width: this.buttonWidth,
-        height: this.buttonHeight
+        height: this.buttonHeight,
       };
       this.resetButton = {
         x: this.padding + this.buttonWidth + 10,
         y: this.buttonY,
         width: this.buttonWidth,
-        height: this.buttonHeight
+        height: this.buttonHeight,
       };
       this.timelineWidth = this.canvas.width - this.padding * 2;
 
@@ -163,8 +163,7 @@ type CanvasRectangle = {
       if (this.running) {
         return;
       }
-      this.playerSequence[index] =
-        this.playerSequence[index] === HEADS ? TAILS : HEADS;
+      this.playerSequence[index] = this.playerSequence[index] === HEADS ? TAILS : HEADS;
       this.computerSequence = this.counterSequence(this.playerSequence);
       this.winner = null;
       this.draw();
@@ -174,14 +173,11 @@ type CanvasRectangle = {
       const bounds = this.canvas.getBoundingClientRect();
       return {
         x: (event.clientX - bounds.left) * (this.canvas.width / bounds.width),
-        y: (event.clientY - bounds.top) * (this.canvas.height / bounds.height)
+        y: (event.clientY - bounds.top) * (this.canvas.height / bounds.height),
       };
     }
 
-    private pointInRectangle(
-      point: { x: number; y: number },
-      rectangle: CanvasRectangle
-    ): boolean {
+    private pointInRectangle(point: { x: number; y: number }, rectangle: CanvasRectangle): boolean {
       return (
         point.x >= rectangle.x &&
         point.x <= rectangle.x + rectangle.width &&
@@ -199,7 +195,7 @@ type CanvasRectangle = {
           x: this.padding + index * (this.tileSize + this.gap),
           y: this.tilesY,
           width: this.tileSize,
-          height: this.tileSize
+          height: this.tileSize,
         };
         if (this.pointInRectangle(point, tile)) {
           this.toggleTile(index);
@@ -249,11 +245,7 @@ type CanvasRectangle = {
       this.context.font = "700 22px system-ui, -apple-system, Segoe UI, sans-serif";
       this.context.textBaseline = "middle";
       this.context.textAlign = "center";
-      this.context.fillText(
-        value,
-        x + this.tileSize / 2,
-        y + this.tileSize / 2 + 1
-      );
+      this.context.fillText(value, x + this.tileSize / 2, y + this.tileSize / 2 + 1);
     }
 
     private drawButton(button: CanvasRectangle, label: string, primary = false): void {
@@ -261,21 +253,12 @@ type CanvasRectangle = {
       this.context.fillRect(button.x, button.y, button.width, button.height);
       this.context.strokeStyle = "#555";
       this.context.lineWidth = 1.5;
-      this.context.strokeRect(
-        button.x + 0.5,
-        button.y + 0.5,
-        button.width - 1,
-        button.height - 1
-      );
+      this.context.strokeRect(button.x + 0.5, button.y + 0.5, button.width - 1, button.height - 1);
       this.context.fillStyle = "#eee";
       this.context.font = "700 14px system-ui, -apple-system, Segoe UI, sans-serif";
       this.context.textAlign = "center";
       this.context.textBaseline = "middle";
-      this.context.fillText(
-        label,
-        button.x + button.width / 2,
-        button.y + button.height / 2
-      );
+      this.context.fillText(label, button.x + button.width / 2, button.y + button.height / 2);
     }
 
     private drawTrack(): void {
@@ -288,18 +271,13 @@ type CanvasRectangle = {
       const computerMatch = this.firstMatchIndex(visibleFlips, this.computerSequence);
 
       this.context.fillStyle = "#121212";
-      this.context.fillRect(
-        this.padding,
-        this.trackY,
-        this.timelineWidth,
-        this.trackHeight
-      );
+      this.context.fillRect(this.padding, this.trackY, this.timelineWidth, this.trackHeight);
       this.context.strokeStyle = "#333";
       this.context.strokeRect(
         this.padding + 0.5,
         this.trackY + 0.5,
         this.timelineWidth - 1,
-        this.trackHeight - 1
+        this.trackHeight - 1,
       );
 
       visibleFlips.forEach((flip, index) => {
@@ -346,28 +324,23 @@ type CanvasRectangle = {
       this.drawLabel("Your sequence", this.padding, this.tilesY - 17);
       this.drawLabel("Computer reply", computerX, this.tilesY - 17, true);
       this.playerSequence.forEach((value, index) => {
-        this.drawTile(
-          this.padding + index * (this.tileSize + this.gap),
-          this.tilesY,
-          value
-        );
+        this.drawTile(this.padding + index * (this.tileSize + this.gap), this.tilesY, value);
       });
       this.computerSequence.forEach((value, index) => {
-        this.drawTile(
-          computerX + index * (this.tileSize + this.gap),
-          this.tilesY,
-          value,
-          true
-        );
+        this.drawTile(computerX + index * (this.tileSize + this.gap), this.tilesY, value, true);
       });
 
       const status = this.winner
-        ? this.winner === "player" ? "You win!" : "Computer wins."
-        : this.running ? "Flipping…" : "Choose your sequence, then play.";
+        ? this.winner === "player"
+          ? "You win!"
+          : "Computer wins."
+        : this.running
+          ? "Flipping…"
+          : "Choose your sequence, then play.";
       this.drawLabel(
         `Your ${this.playerSequence.join("")} vs computer ${this.computerSequence.join("")} — ${status}`,
         this.padding,
-        this.infoY
+        this.infoY,
       );
       this.drawTrack();
       this.drawButton(this.playButton, this.running ? "Flipping…" : "Play", !this.running);
@@ -384,8 +357,8 @@ type CanvasRectangle = {
       this.canvas.setAttribute(
         "aria-label",
         `Penney's game. Your sequence is ${this.playerSequence.join(" ")}. ` +
-        `The computer sequence is ${this.computerSequence.join(" ")}. ${status} ` +
-        "Use number keys 1 to 3 to change your sequence, Enter to play, and Escape to reset."
+          `The computer sequence is ${this.computerSequence.join(" ")}. ${status} ` +
+          "Use number keys 1 to 3 to change your sequence, Enter to play, and Escape to reset.",
       );
     }
   }

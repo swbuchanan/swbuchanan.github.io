@@ -5,7 +5,7 @@ class ConvexSecantDemo {
     left: 62,
     top: 32,
     width: 714,
-    height: 374
+    height: 374,
   };
   private static readonly X_MIN = -3;
   private static readonly X_MAX = 3;
@@ -42,13 +42,18 @@ class ConvexSecantDemo {
     const meanPoint = root.querySelector<SVGCircleElement>(".convex-secant__mean-point");
     const meanLabel = root.querySelector<SVGTextElement>(".convex-secant__mean-label");
     const configuredCount = Number.parseInt(root.dataset.pointCount ?? "", 10);
-    const barycenterElementsAreValid = configuredCount === 4
-      ? Boolean(barycenter && barycenterGuide && meanPoint && meanLabel)
-      : !barycenter && !barycenterGuide && !meanPoint && !meanLabel;
+    const barycenterElementsAreValid =
+      configuredCount === 4
+        ? Boolean(barycenter && barycenterGuide && meanPoint && meanLabel)
+        : !barycenter && !barycenterGuide && !meanPoint && !meanLabel;
 
     if (
-      !svg || !axes || !segmentGroup || !announcement ||
-      points.length !== configuredCount || (configuredCount !== 2 && configuredCount !== 4) ||
+      !svg ||
+      !axes ||
+      !segmentGroup ||
+      !announcement ||
+      points.length !== configuredCount ||
+      (configuredCount !== 2 && configuredCount !== 4) ||
       !barycenterElementsAreValid
     ) {
       throw new Error("The convex secant demo is missing required elements.");
@@ -64,9 +69,7 @@ class ConvexSecantDemo {
     this.barycenterGuide = barycenterGuide;
     this.meanPoint = meanPoint;
     this.meanLabel = meanLabel;
-    this.values = configuredCount === 4
-      ? [-1.9, -0.35, 1.15, 2.5]
-      : [-1.5, 1.25];
+    this.values = configuredCount === 4 ? [-1.9, -0.35, 1.15, 2.5] : [-1.5, 1.25];
 
     this.drawAxes();
     this.drawCurve();
@@ -76,9 +79,7 @@ class ConvexSecantDemo {
     this.makePointsSliders();
   }
 
-  private createSvgElement<K extends keyof SVGElementTagNameMap>(
-    name: K
-  ): SVGElementTagNameMap[K] {
+  private createSvgElement<K extends keyof SVGElementTagNameMap>(name: K): SVGElementTagNameMap[K] {
     return document.createElementNS(ConvexSecantDemo.SVG_NAMESPACE, name);
   }
 
@@ -88,25 +89,26 @@ class ConvexSecantDemo {
 
   private toSvgX(x: number): number {
     const { left, width } = ConvexSecantDemo.PLOT;
-    return left + (
-      (x - ConvexSecantDemo.X_MIN) /
-      (ConvexSecantDemo.X_MAX - ConvexSecantDemo.X_MIN)
-    ) * width;
+    return (
+      left +
+      ((x - ConvexSecantDemo.X_MIN) / (ConvexSecantDemo.X_MAX - ConvexSecantDemo.X_MIN)) * width
+    );
   }
 
   private toSvgY(y: number): number {
     const { top, height } = ConvexSecantDemo.PLOT;
-    return top + (
-      (ConvexSecantDemo.Y_MAX - y) /
-      (ConvexSecantDemo.Y_MAX - ConvexSecantDemo.Y_MIN)
-    ) * height;
+    return (
+      top +
+      ((ConvexSecantDemo.Y_MAX - y) / (ConvexSecantDemo.Y_MAX - ConvexSecantDemo.Y_MIN)) * height
+    );
   }
 
   private fromSvgX(svgX: number): number {
     const { left, width } = ConvexSecantDemo.PLOT;
-    return ConvexSecantDemo.X_MIN + (
-      (svgX - left) / width
-    ) * (ConvexSecantDemo.X_MAX - ConvexSecantDemo.X_MIN);
+    return (
+      ConvexSecantDemo.X_MIN +
+      ((svgX - left) / width) * (ConvexSecantDemo.X_MAX - ConvexSecantDemo.X_MIN)
+    );
   }
 
   private drawAxes(): void {
@@ -144,11 +146,11 @@ class ConvexSecantDemo {
     const path: string[] = [];
 
     for (let index = 0; index <= samples; index += 1) {
-      const x = ConvexSecantDemo.X_MIN + (
-        index / samples
-      ) * (ConvexSecantDemo.X_MAX - ConvexSecantDemo.X_MIN);
+      const x =
+        ConvexSecantDemo.X_MIN +
+        (index / samples) * (ConvexSecantDemo.X_MAX - ConvexSecantDemo.X_MIN);
       path.push(
-        `${index === 0 ? "M" : "L"}${this.toSvgX(x).toFixed(2)},${this.toSvgY(this.functionValue(x)).toFixed(2)}`
+        `${index === 0 ? "M" : "L"}${this.toSvgX(x).toFixed(2)},${this.toSvgY(this.functionValue(x)).toFixed(2)}`,
       );
     }
 
@@ -190,10 +192,7 @@ class ConvexSecantDemo {
     });
 
     this.svg.addEventListener("pointermove", (event) => {
-      if (
-        this.activePointIndex === null ||
-        event.pointerId !== this.activePointerId
-      ) {
+      if (this.activePointIndex === null || event.pointerId !== this.activePointerId) {
         return;
       }
 
@@ -247,9 +246,7 @@ class ConvexSecantDemo {
 
   private setPointFromPointer(index: number, event: PointerEvent): void {
     const bounds = this.svg.getBoundingClientRect();
-    const svgX = (
-      (event.clientX - bounds.left) / bounds.width
-    ) * ConvexSecantDemo.VIEW_WIDTH;
+    const svgX = ((event.clientX - bounds.left) / bounds.width) * ConvexSecantDemo.VIEW_WIDTH;
     this.setPoint(index, this.fromSvgX(svgX));
   }
 
@@ -289,12 +286,14 @@ class ConvexSecantDemo {
 
   private bounds(index: number): { minimum: number; maximum: number } {
     return {
-      minimum: index === 0
-        ? ConvexSecantDemo.POINT_MIN
-        : this.values[index - 1] + ConvexSecantDemo.MINIMUM_SEPARATION,
-      maximum: index === this.values.length - 1
-        ? ConvexSecantDemo.POINT_MAX
-        : this.values[index + 1] - ConvexSecantDemo.MINIMUM_SEPARATION
+      minimum:
+        index === 0
+          ? ConvexSecantDemo.POINT_MIN
+          : this.values[index - 1] + ConvexSecantDemo.MINIMUM_SEPARATION,
+      maximum:
+        index === this.values.length - 1
+          ? ConvexSecantDemo.POINT_MAX
+          : this.values[index + 1] - ConvexSecantDemo.MINIMUM_SEPARATION,
     };
   }
 
@@ -302,9 +301,7 @@ class ConvexSecantDemo {
     const { minimum, maximum } = this.bounds(index);
     const snapped = Math.round(value / ConvexSecantDemo.STEP) * ConvexSecantDemo.STEP;
 
-    this.values[index] = Number(
-      Math.max(minimum, Math.min(snapped, maximum)).toFixed(2)
-    );
+    this.values[index] = Number(Math.max(minimum, Math.min(snapped, maximum)).toFixed(2));
     this.update();
   }
 
@@ -313,7 +310,7 @@ class ConvexSecantDemo {
       const value = this.values[index];
       point.setAttribute(
         "transform",
-        `translate(${this.toSvgX(value)} ${this.toSvgY(this.functionValue(value))})`
+        `translate(${this.toSvgX(value)} ${this.toSvgY(this.functionValue(value))})`,
       );
 
       const { minimum, maximum } = this.bounds(index);
@@ -337,18 +334,13 @@ class ConvexSecantDemo {
   }
 
   private updateBarycenter(): void {
-    if (
-      !this.barycenter || !this.barycenterGuide ||
-      !this.meanPoint || !this.meanLabel
-    ) {
+    if (!this.barycenter || !this.barycenterGuide || !this.meanPoint || !this.meanLabel) {
       return;
     }
 
     const meanX = this.values.reduce((sum, value) => sum + value, 0) / this.values.length;
-    const meanY = this.values.reduce(
-      (sum, value) => sum + this.functionValue(value),
-      0
-    ) / this.values.length;
+    const meanY =
+      this.values.reduce((sum, value) => sum + this.functionValue(value), 0) / this.values.length;
     const curveY = this.functionValue(meanX);
     const svgX = this.toSvgX(meanX);
     const barycenterY = this.toSvgY(meanY);
@@ -366,10 +358,12 @@ class ConvexSecantDemo {
   }
 
   private announcePositions(): void {
-    const pointSummary = this.points.map((point, index) => {
-      const name = point.dataset.pointName ?? `point ${index + 1}`;
-      return `${name} equals ${this.values[index].toFixed(2)}`;
-    }).join(", ");
+    const pointSummary = this.points
+      .map((point, index) => {
+        const name = point.dataset.pointName ?? `point ${index + 1}`;
+        return `${name} equals ${this.values[index].toFixed(2)}`;
+      })
+      .join(", ");
 
     if (!this.barycenter) {
       this.announcement.textContent = pointSummary;
@@ -377,10 +371,8 @@ class ConvexSecantDemo {
     }
 
     const meanX = this.values.reduce((sum, value) => sum + value, 0) / this.values.length;
-    const meanY = this.values.reduce(
-      (sum, value) => sum + this.functionValue(value),
-      0
-    ) / this.values.length;
+    const meanY =
+      this.values.reduce((sum, value) => sum + this.functionValue(value), 0) / this.values.length;
     this.announcement.textContent = `${pointSummary}. Equal-weight barycenter at ${meanX.toFixed(2)}, ${meanY.toFixed(2)}.`;
   }
 }
