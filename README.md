@@ -61,8 +61,8 @@ The `development` branch holds old experiments; it is not a staging branch.
 GitHub Actions is the only deployment path.
 Every push to `master` (and any manual run of the workflow on `master`) builds the site into a fresh directory, validates the generated HTML and internal links, and deploys the result to GitHub Pages.
 Pull requests run the same build and checks without deploying.
-A separate lint job checks formatting, shell scripts and the workflow on every push and pull request; deploys do not wait for it.
 They also get a job summary of how they change the built site, including a non-blocking HTML check of the drafts build.
+A separate lint job checks formatting, shell scripts and the workflow on every run; deploys do not wait for it.
 The Pages source is set to GitHub Actions rather than to a branch, so a committed `public/` directory would never be served.
 
 The custom domain, `stevenbuchanan.net`, is configured in the repository's Pages settings, so there is no `CNAME` file.
