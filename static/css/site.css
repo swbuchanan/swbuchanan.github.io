@@ -563,10 +563,15 @@ canvas {
     padding: 0;
   }
 
+  /* The suburb spans every track, so keep its width out of the track sizing
+   * (which would otherwise push a long name's full one-line width onto the
+   * figures' columns) and let it wrap within the row instead. */
   .content .run-progress__table td:first-child {
     color: var(--fg);
+    contain: inline-size;
     font-weight: 600;
     grid-column: 1 / -1;
+    overflow-wrap: anywhere;
   }
 
   .run-progress__table td[data-label]::before {
