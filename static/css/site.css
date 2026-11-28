@@ -553,7 +553,6 @@ canvas {
     column-gap: 0.75rem;
     display: grid;
     grid-column: 1 / -1;
-    grid-template-columns: inherit;
     grid-template-columns: subgrid;
     padding-block: 0.55rem;
     row-gap: 0.2rem;
