@@ -30,4 +30,3 @@ install -m 0644 "$source_dir/melbourne_progress.html" "$site_root/static/melbour
 install -m 0644 "$source_dir/melbourne_progress.json" "$site_root/data/melbourne_progress.json"
 
 echo "Updated static/melbourne_progress.html and data/melbourne_progress.json"
-
