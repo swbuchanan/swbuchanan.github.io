@@ -1,4 +1,4 @@
-baseURL = "https://swbuchanan.github.io/"
+baseURL = "https://stevenbuchanan.net/"
 disableKinds = ["taxonomy", "term"]
 enableGitInfo = true
 enableRobotsTXT = true
