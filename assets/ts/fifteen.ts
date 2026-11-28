@@ -55,7 +55,7 @@ class FifteenGame {
       Array.from({ length: this.boardSize }, (_, column) => {
         const value = row * this.boardSize + column + 1;
         return value === this.boardSize * this.boardSize ? 0 : value;
-      })
+      }),
     );
   }
 
@@ -65,7 +65,7 @@ class FifteenGame {
         [15, 14, 13, 12],
         [8, 9, 10, 11],
         [5, 7, 6, 0],
-        [1, 2, 4, 3]
+        [1, 2, 4, 3],
       ];
     }
 
@@ -94,13 +94,13 @@ class FifteenGame {
       ArrowUp: [1, 0],
       ArrowDown: [-1, 0],
       ArrowLeft: [0, 1],
-      ArrowRight: [0, -1]
+      ArrowRight: [0, -1],
     };
     const reverseMoves: Record<string, [number, number]> = {
       ArrowUp: [-1, 0],
       ArrowDown: [1, 0],
       ArrowLeft: [0, -1],
-      ArrowRight: [0, 1]
+      ArrowRight: [0, 1],
     };
     const move = (this.reverseControls ? reverseMoves : normalMoves)[event.key];
 
@@ -109,10 +109,7 @@ class FifteenGame {
     }
 
     event.preventDefault();
-    this.tryMove(
-      this.emptyTile.row + move[0],
-      this.emptyTile.column + move[1]
-    );
+    this.tryMove(this.emptyTile.row + move[0], this.emptyTile.column + move[1]);
   }
 
   private handleCanvasClick(event: MouseEvent): void {
@@ -120,30 +117,20 @@ class FifteenGame {
     const scaleX = this.canvas.width / bounds.width;
     const scaleY = this.canvas.height / bounds.height;
     const column = Math.floor(
-      ((event.clientX - bounds.left) * scaleX) /
-      (this.canvas.width / this.boardSize)
+      ((event.clientX - bounds.left) * scaleX) / (this.canvas.width / this.boardSize),
     );
     const row = Math.floor(
-      ((event.clientY - bounds.top) * scaleY) /
-      (this.canvas.height / this.boardSize)
+      ((event.clientY - bounds.top) * scaleY) / (this.canvas.height / this.boardSize),
     );
 
     this.canvas.focus();
-    if (
-      Math.abs(row - this.emptyTile.row) +
-      Math.abs(column - this.emptyTile.column) === 1
-    ) {
+    if (Math.abs(row - this.emptyTile.row) + Math.abs(column - this.emptyTile.column) === 1) {
       this.tryMove(row, column);
     }
   }
 
   private tryMove(row: number, column: number): void {
-    if (
-      row < 0 ||
-      row >= this.boardSize ||
-      column < 0 ||
-      column >= this.boardSize
-    ) {
+    if (row < 0 || row >= this.boardSize || column < 0 || column >= this.boardSize) {
       return;
     }
 
@@ -185,19 +172,9 @@ class FifteenGame {
         }
 
         this.context.fillStyle = `hsl(${tile * 10}, 50%, 55%)`;
-        this.context.fillRect(
-          column * tileWidth,
-          row * tileHeight,
-          tileWidth,
-          tileHeight
-        );
+        this.context.fillRect(column * tileWidth, row * tileHeight, tileWidth, tileHeight);
         this.context.strokeStyle = "rgba(0, 0, 0, 0.45)";
-        this.context.strokeRect(
-          column * tileWidth,
-          row * tileHeight,
-          tileWidth,
-          tileHeight
-        );
+        this.context.strokeRect(column * tileWidth, row * tileHeight, tileWidth, tileHeight);
         this.context.fillStyle = "#111";
         this.context.font = `600 ${Math.max(18, tileWidth * 0.32)}px system-ui, sans-serif`;
         this.context.textAlign = "center";
@@ -205,7 +182,7 @@ class FifteenGame {
         this.context.fillText(
           String(tile),
           column * tileWidth + tileWidth / 2,
-          row * tileHeight + tileHeight / 2
+          row * tileHeight + tileHeight / 2,
         );
       }
     }

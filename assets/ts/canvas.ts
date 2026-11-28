@@ -9,19 +9,22 @@ function pointSum(p1: Point, p2: Point): Point {
 }
 
 function scalarMultiply(p: Point, r: number): Point {
-  return new Point(p.x*r, p.y*r);
+  return new Point(p.x * r, p.y * r);
 }
 
 function dotProduct(p1: Point, p2: Point): number {
-  return p1.x*p2.x + p1.y*p2.y;
+  return p1.x * p2.x + p1.y * p2.y;
 }
 
 function norm(point: Point): number {
-  return Math.sqrt(point.x*point.x + point.y*point.y);
+  return Math.sqrt(point.x * point.x + point.y * point.y);
 }
 
 function normalize(point: Point): Point {
-  return new Point(scalarMultiply(point, 1/norm(point)).x, scalarMultiply(point, 1/norm(point)).y);
+  return new Point(
+    scalarMultiply(point, 1 / norm(point)).x,
+    scalarMultiply(point, 1 / norm(point)).y,
+  );
 }
 
 function distance(point1: Point, point2: Point): number {
@@ -29,7 +32,10 @@ function distance(point1: Point, point2: Point): number {
 }
 
 class Point {
-  constructor(public x: number, public y: number) {}
+  constructor(
+    public x: number,
+    public y: number,
+  ) {}
 }
 
 // Some things will need to be updated if I ever want to have more than one curve per canvas
@@ -78,12 +84,15 @@ class CanvasCurve {
     const x = (event.clientX - rect.left) * (this.canvas.width / rect.width);
     const y = (event.clientY - rect.top) * (this.canvas.height / rect.height);
     // don't add the same point twice
-    if (this.points.length > 1 && this.points[this.points.length-1].x == x && this.points[this.points.length-1].y == y) {
-
+    if (
+      this.points.length > 1 &&
+      this.points[this.points.length - 1].x == x &&
+      this.points[this.points.length - 1].y == y
+    ) {
       return;
     }
     this.points.push(new Point(x, y));
-    this.normals.push(new Point(0,0));
+    this.normals.push(new Point(0, 0));
     if (this.points.length > 2) {
       for (let i = 0; i < this.points.length; i++) {
         this.normals[i] = this.calculateNormal(i);
@@ -100,7 +109,7 @@ class CanvasCurve {
       let new_point_x = this.points[i].x + this.normals[i].x;
       let new_point_y = this.points[i].y + this.normals[i].y;
       let newPoint = new Point(new_point_x, new_point_y);
-      if (!(distance(newPoint, this.points[(i+1) % this.points.length]) < 1)){
+      if (!(distance(newPoint, this.points[(i + 1) % this.points.length]) < 1)) {
         new_points.push(newPoint);
       }
     }
@@ -139,15 +148,21 @@ class CanvasCurve {
     }
     right_idx = (idx + 1) % this.points.length;
 
-
-    let difference_to_left = new Point(0,0);
-    let difference_to_right = new Point(0,0);
-    let bisector = new Point(0,0);
-    difference_to_left = pointDifference(this.points[left_idx], this.points[idx])
-    difference_to_right = pointDifference(this.points[right_idx], this.points[idx])
-    let kappa = Math.abs(Math.PI - Math.acos(dotProduct(difference_to_left, difference_to_right)/norm(difference_to_left)/norm(difference_to_right)));
+    let difference_to_left = new Point(0, 0);
+    let difference_to_right = new Point(0, 0);
+    let bisector = new Point(0, 0);
+    difference_to_left = pointDifference(this.points[left_idx], this.points[idx]);
+    difference_to_right = pointDifference(this.points[right_idx], this.points[idx]);
+    let kappa = Math.abs(
+      Math.PI -
+        Math.acos(
+          dotProduct(difference_to_left, difference_to_right) /
+            norm(difference_to_left) /
+            norm(difference_to_right),
+        ),
+    );
     bisector = normalize(pointSum(normalize(difference_to_left), normalize(difference_to_right)));
-    bisector = scalarMultiply(bisector, .5*kappa);
+    bisector = scalarMultiply(bisector, 0.5 * kappa);
     return new Point(bisector.x, bisector.y);
   }
 
@@ -174,7 +189,10 @@ class CanvasCurve {
     this.context.beginPath();
     for (let i = 0; i < this.normals.length; i++) {
       this.context.moveTo(this.points[i].x, this.points[i].y);
-      this.context.lineTo(this.points[i].x + 20*this.normals[i].x, this.points[i].y + 20*this.normals[i].y); // normal vectors need to be scaled up for visibility
+      this.context.lineTo(
+        this.points[i].x + 20 * this.normals[i].x,
+        this.points[i].y + 20 * this.normals[i].y,
+      ); // normal vectors need to be scaled up for visibility
       this.context.strokeStyle = "blue";
       this.context.lineWidth = 1;
       this.context.stroke();
@@ -193,12 +211,11 @@ class CanvasCurve {
     if (this.animationRunning) {
       this.animationId = requestAnimationFrame(this.animate);
     }
-  }
+  };
 
   private toggleAnimation(): void {
     this.animationRunning = !this.animationRunning;
     if (this.animationRunning) {
-
       this.animate();
     } else {
       if (this.animationId !== null) {
@@ -206,7 +223,6 @@ class CanvasCurve {
       }
     }
   }
-
 }
 
 // Initialize the canvas curve when the page loads

@@ -1,26 +1,14 @@
+const cutoffSlider = document.getElementById("cutoffSlider") as HTMLInputElement;
 
-const cutoffSlider = document.getElementById(
-  "cutoffSlider"
-) as HTMLInputElement;
+const cutoffInput = document.getElementById("cutoffInput") as HTMLInputElement;
 
-const cutoffInput = document.getElementById(
-  "cutoffInput"
-) as HTMLInputElement;
+const startButton = document.getElementById("startButton") as HTMLButtonElement;
 
-const startButton = document.getElementById(
-  "startButton"
-) as HTMLButtonElement;
+const resetButton = document.getElementById("resetButton") as HTMLButtonElement;
 
-const resetButton = document.getElementById(
-  "resetButton"
-) as HTMLButtonElement;
-
-const computerPlaysOptimal = document.getElementById(
-	"computerPlaysOptimal"
-) as HTMLInputElement;
+const computerPlaysOptimal = document.getElementById("computerPlaysOptimal") as HTMLInputElement;
 
 const output = document.getElementById("output") as HTMLDivElement;
-
 
 let gamesPlayed = 0;
 let playerWins = 0;
@@ -28,76 +16,71 @@ let cpuWins = 0;
 
 // clamp cutoffs between 0 and 1
 function clamp(value: number) {
-	return Math.min(Math.max(value, 0), 1);
+  return Math.min(Math.max(value, 0), 1);
 }
 
 function setCutoff(value: number): void {
-	const clamped = clamp(value);
-	const formatted = clamped.toFixed(3);
+  const clamped = clamp(value);
+  const formatted = clamped.toFixed(3);
 
-	cutoffSlider.value = formatted;
-	cutoffInput.value = formatted;
+  cutoffSlider.value = formatted;
+  cutoffInput.value = formatted;
 }
 
 function readCutoff(): number {
-	const parsed = Number(cutoffInput.value);
-	if (isNaN(parsed)) {
-		return Number(cutoffSlider.value);
-	}
-	return clamp(parsed);
+  const parsed = Number(cutoffInput.value);
+  if (isNaN(parsed)) {
+    return Number(cutoffSlider.value);
+  }
+  return clamp(parsed);
 }
-
-
 
 function rollWithCutoff(cutoff: number): number {
-	let roll = Math.random();
-	if (roll < cutoff) {
-		roll = Math.random();
-		return roll;
-	}
-	return roll;
+  let roll = Math.random();
+  if (roll < cutoff) {
+    roll = Math.random();
+    return roll;
+  }
+  return roll;
 }
 
-
-
 function playGame(playerCutoff: number): void {
-	// use the optimal value if the computer is set to play optimally
-	// otherwise use the naive value of 1/2.
-	const compCutoff = computerPlaysOptimal.checked ? 0.618034 : 0.5;
+  // use the optimal value if the computer is set to play optimally
+  // otherwise use the naive value of 1/2.
+  const compCutoff = computerPlaysOptimal.checked ? 0.618034 : 0.5;
 
-	const compRoll = rollWithCutoff(compCutoff);
-	const playerRoll = rollWithCutoff(playerCutoff);
+  const compRoll = rollWithCutoff(compCutoff);
+  const playerRoll = rollWithCutoff(playerCutoff);
 
-	const won = playerRoll >= compRoll;
+  const won = playerRoll >= compRoll;
 
-	gamesPlayed ++;
-	playerWins += won ? 1 : 0;
-	cpuWins += won ? 0 : 1;
-
+  gamesPlayed++;
+  playerWins += won ? 1 : 0;
+  cpuWins += won ? 0 : 1;
 }
 
 cutoffSlider.addEventListener("input", () => {
-	setCutoff(Number(cutoffSlider.value));
+  setCutoff(Number(cutoffSlider.value));
 });
 
 cutoffInput.addEventListener("input", () => {
-	const parsed = Number(cutoffInput.value);
+  const parsed = Number(cutoffInput.value);
 
-	if (!isNaN(parsed)) {
-		cutoffSlider.value = String(clamp(parsed));
-	}
+  if (!isNaN(parsed)) {
+    cutoffSlider.value = String(clamp(parsed));
+  }
 });
 
 startButton.addEventListener("click", (event) => {
-	for (let i = 0; i < 10000; i ++) {
-		playGame(readCutoff());
-	}
-	output.textContent = `Win rate: ${playerWins / gamesPlayed}`;
+  for (let i = 0; i < 10000; i++) {
+    playGame(readCutoff());
+  }
+  output.textContent = `Win rate: ${playerWins / gamesPlayed}`;
 });
 
 resetButton.addEventListener("click", (event) => {
-	output.textContent = "Press the run sims button to test out your strategy."
-	gamesPlayed = 0;
-	playerWins = 0;
-	cpuWins = 0;
+  output.textContent = "Press the run sims button to test out your strategy.";
+  gamesPlayed = 0;
+  playerWins = 0;
+  cpuWins = 0;
 });
