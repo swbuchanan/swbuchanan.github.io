@@ -469,12 +469,18 @@ canvas {
   font-size: 0.95rem;
 }
 
+/* The wrapper is a size container so the table can restack (below) whenever
+ * the space it is given, rather than the viewport, is too narrow for four
+ * columns. Horizontal scrolling remains only as a fallback for browsers
+ * without container queries. */
 .run-progress__table-scroll {
+  container-type: inline-size;
   margin-top: 0.75rem;
   overflow-x: auto;
 }
 
-/* The wrapper above scrolls on narrow screens, so the table stays a table. */
+/* Undo the theme's `display: block`, which makes every content table its own
+ * scroll box; the wrapper above does that job. */
 .content .run-progress__table table {
   display: table;
   font-size: 0.92rem;
@@ -486,8 +492,7 @@ canvas {
   white-space: nowrap;
 }
 
-/* On a phone the table is the widest thing in the tracker; tighten it so it
- * scrolls as little as possible. */
+/* Tighten the table at phone widths. */
 @media (max-width: 32rem) {
   .run-progress {
     padding: 0.85rem;
@@ -507,6 +512,79 @@ canvas {
 .run-progress__num {
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+
+/*
+ * Narrower than this, the four columns no longer fit: the table needs about
+ * 22rem at the site's 20px root, and long suburb names can widen it. Restack
+ * each row as the suburb over its three figures, each labelled from the
+ * cell's data-label. The header row is hidden only visually, so where a
+ * browser keeps table semantics for a restyled table it still names each
+ * column; the labels are deliberately left readable too, so the figures stay
+ * labelled in a browser that drops those semantics.
+ */
+@container (max-width: 25rem) {
+  .content .run-progress__table table {
+    border-top: 1px solid var(--bg2);
+    display: block;
+    width: auto;
+  }
+
+  .run-progress__table thead {
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+
+  /* The tracks live on the body and every row borrows them as a subgrid, so
+   * each figure lines up with the same figure in every other row. */
+  .run-progress__table tbody {
+    column-gap: 0.75rem;
+    display: grid;
+    grid-template-columns: minmax(max-content, 2fr) minmax(max-content, 3fr) minmax(max-content, 4fr);
+  }
+
+  .run-progress__table tbody tr {
+    border-bottom: 1px solid var(--bg2);
+    column-gap: 0.75rem;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    padding-block: 0.55rem;
+    row-gap: 0.2rem;
+  }
+
+  .content .run-progress__table td {
+    border: 0;
+    padding: 0;
+  }
+
+  /* The suburb spans every track, so keep its width out of the track sizing
+   * (which would otherwise push a long name's full one-line width onto the
+   * figures' columns) and let it wrap within the row instead. */
+  .content .run-progress__table td:first-child {
+    color: var(--fg);
+    contain: inline-size;
+    font-weight: 600;
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+  }
+
+  .run-progress__table td[data-label]::before {
+    color: var(--fg3);
+    content: attr(data-label);
+    display: block;
+    font-size: 0.85em;
+    font-weight: 400;
+  }
+
+  .run-progress__table .run-progress__num {
+    text-align: left;
+  }
 }
 
 .run-progress__updated {
