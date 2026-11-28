@@ -94,8 +94,11 @@ jobs:
           scripts/diff-build.sh --out "${RUNNER_TEMP}/diff-build" --markdown "${RUNNER_TEMP}/diff-build.md" \
             --toolchain-dir "${RUNNER_TEMP}/toolchain" HEAD^1 HEAD || status=$?
           if [ -f "${RUNNER_TEMP}/diff-build.md" ]; then cat "${RUNNER_TEMP}/diff-build.md" >> "${GITHUB_STEP_SUMMARY}"; fi
-          # Status 1 only means the output differs, which is what the summary is for.
-          if [ "${status}" -gt 1 ]; then exit "${status}"; fi
+          # Status 1 only means the output differs, which is what the summary is for; any other failure, or no summary, is an error.
+          if [ "${status}" -gt 1 ] || [ ! -f "${RUNNER_TEMP}/diff-build.md" ]; then
+            echo "::error::scripts/diff-build.sh failed (exit ${status})"
+            exit 1
+          fi
 
       - name: Validate HTML of the drafts build
         run: |
@@ -114,7 +117,7 @@ jobs:
               printf '```\n\n</details>\n'
             } >> "${GITHUB_STEP_SUMMARY}"
           fi
-          # Non-blocking until the convex_secant shortcode used by the Jensen drafts validates.
+          # Non-blocking for now.
           # To make this check blocking, replace the next line with: exit "${status}"
           exit 0
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build two commits of the site exactly as CI does and list the published files that differ.
-set -euo pipefail
+set -eEuo pipefail
+trap 'exit 2' ERR
 
 usage() {
   cat <<'EOF'

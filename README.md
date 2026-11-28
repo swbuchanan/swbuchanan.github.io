@@ -17,6 +17,7 @@ The exact versions matter because builds are byte-for-byte reproducible for a gi
 Even the `generator` meta tag differs between Hugo versions.
 Distribution packages are not a substitute: Ubuntu 24.04's `hugo` is 0.123.7, which cannot build the site at all (it fails on `.Site.Language.Locale`).
 On Linux x86-64, `scripts/install-toolchain.sh DEST` downloads the same release archives CI uses and prints the directories to put first on your `PATH`.
+It checks each archive against the SHA-256 pinned in `toolchain.env`, so a version bump must update those sums too; the comments in `toolchain.env` say where to find them.
 
 ## Local development
 
