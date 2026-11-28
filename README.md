@@ -23,10 +23,9 @@ It checks each archive against the SHA-256 pinned in `toolchain.env`, so a versi
 
 ## Local development
 
-Clone the theme submodule if it is not already present, then install the Node dependencies and start the development server:
+Install the Node dependencies and start the development server:
 
 ```sh
-git submodule update --init --recursive
 npm ci
 npm run dev
 ```
@@ -104,14 +103,16 @@ Each ref is built in a temporary `git worktree`, so it needs a checkout with ful
 ## Repository layout
 
 - `content/` contains pages and posts.
-- `layouts/` contains site-owned templates, partials, and shortcodes.
-- `assets/` contains Hugo-pipeline assets and TypeScript source.
-- `static/` contains files copied directly into the published site.
+- `layouts/` contains the site's templates, partials, shortcodes, and render hooks.
+- `assets/` contains Hugo-pipeline assets: the Sass stylesheets, the TypeScript source of the interactive demonstrations, and site JavaScript.
+- `static/` contains files copied directly into the published site, including the Latin Modern web fonts, KaTeX, and the favicons.
 - `data/` contains generated data read by templates.
-- `scripts/` contains explicit helpers for updating generated source data,
-  installing the pinned toolchain, checking links, and diffing builds.
-- `sources/` contains Inkscape source drawings for published images; Hugo
-  does not read it.
-- `themes/hugo-texify3s/` is the Hugo theme submodule.
+- `scripts/` contains explicit helpers for updating generated source data, installing the pinned toolchain, checking links, and diffing builds.
+- `sources/` contains Inkscape source drawings for published images; Hugo does not read it.
+- `LICENSES/` contains the licences of vendored third-party code.
+
+The site uses no Hugo theme.
+The Sass stylesheets, the theme's static files (the fonts, KaTeX, the favicons, and `js/script.js`), `layouts/robots.txt`, and the Mermaid render hook were vendored from the [hugo-texify3s](https://github.com/swbuchanan/hugo-texify3s) theme, a fork of TeXify3, at commit `bb54129`, and are now maintained here.
+`LICENSES/hugo-texify3s.txt` is that theme's MIT licence.
 
 Hugo output (`public/` and `.hugo-output/`), generated resource caches, and Node dependencies are ignored and never committed.

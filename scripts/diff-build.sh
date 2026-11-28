@@ -17,8 +17,9 @@ full history and this checkout is never touched; uncommitted changes are not
 built. Each ref is built with its own `npm run build` script, the production
 environment, and the Hugo and Dart Sass versions pinned in that ref's
 toolchain.env (this checkout's pins for a ref that predates the file).
-Building needs full history (not a shallow clone), npm, git and curl; theme
-submodules are fetched into each worktree.
+Building needs full history (not a shallow clone), npm, git and curl; any
+submodules a ref has (such as the theme, before it was vendored) are fetched
+into its worktree.
 
 Options:
   -o, --out DIR          keep the four builds in DIR (which must be empty or

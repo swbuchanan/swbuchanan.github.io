@@ -4,7 +4,6 @@ enableGitInfo = true
 enableRobotsTXT = true
 locale = "en-AU"
 rssLimit = 10
-theme = "hugo-texify3s"
 title = "Steven Buchanan"
 
 [build]
@@ -30,9 +29,26 @@ rootFontSize = "125%"
 math = false
 enableDuckDuckGoSearchBox = false
 numberedSubtitles = true
+# Formerly inherited from the hugo-texify3s theme; only showWordCount and showReadingTime are read by a template.
+emphasisWithDots = true
+enableInlineShortcodes = true
+showReadingTime = true
+showWordCount = true
+since = "2023"
 
 [params.commentEngine]
 code = ""
+
+# Formerly inherited from the hugo-texify3s theme; no template reads it.
+[params.sharingbuttons]
+email = true
+facebook = true
+hackernews = true
+linkedin = true
+reddit = true
+telegram = true
+twitter = true
+whatsapp = true
 
 [[menu.main]]
 identifier = "posts"

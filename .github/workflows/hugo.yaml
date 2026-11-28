@@ -26,7 +26,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          submodules: recursive
           fetch-depth: 0
 
       # Hugo reads every HUGO_* variable as a config override, so export only these.
@@ -106,7 +105,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          # Full history for enableGitInfo; the script fetches submodules per ref.
+          # Full history for enableGitInfo; the script fetches any submodules a ref has (older bases have the theme as one).
           fetch-depth: 0
 
       # Hugo reads every HUGO_* variable as a config override, so export only these.
