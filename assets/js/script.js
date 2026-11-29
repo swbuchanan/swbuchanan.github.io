@@ -3,6 +3,12 @@ document.addEventListener("DOMContentLoaded", function () {
   const preBlocks = document.querySelectorAll("pre");
 
   preBlocks.forEach(function (block) {
+    // A fence with linenos=table puts its line numbers in a <pre> of their own; only the code
+    // gets a button.
+    if (block.closest(".lntd:first-child")) {
+      return;
+    }
+
     const copyButton = document.createElement("button");
     copyButton.classList.add("copy-button");
     copyButton.type = "button";
@@ -19,7 +25,11 @@ document.addEventListener("DOMContentLoaded", function () {
     copyButton.innerHTML = svgCopy;
 
     copyButton.addEventListener("click", function () {
-      const textToCopy = block.innerText;
+      // Copy the source text: Chroma wraps each line of a language-tagged block in an element
+      // that innerText would end with an extra newline, and inline line numbers are not code.
+      const source = (block.querySelector("code") || block).cloneNode(true);
+      source.querySelectorAll(".copy-button, .ln").forEach((element) => element.remove());
+      const textToCopy = source.textContent;
 
       copyButton.innerHTML = svgCopied;
       copyButton.setAttribute("aria-label", "Code copied");
