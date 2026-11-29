@@ -1,6 +1,7 @@
 ---
 title: "A project on implied probability density functions for asset prices"
 date: 2025-11-04
+math: true
 ---
 
 # SPX Option-Implied Probability Distributions
@@ -45,7 +46,7 @@ In practice, this is challenging because option quotes are discrete and noisy, a
 
 ## Methodology
 
-### 1. Forward and discount rate estimation
+### Forward and discount rate estimation
 
 Put-call parity implies
 
@@ -69,7 +70,7 @@ This allows forward prices and discount rates to be inferred directly from optio
 
 ---
 
-### 2. Risk-neutral density estimation
+### Risk-neutral density estimation
 
 #### Implied-volatility smoothing
 
@@ -92,7 +93,7 @@ $$
 These conditions ensure that the implied density
 
 $$
-f_Q(K)\propto C''(K)
+f_Q(K)\propto C^{\prime\prime}(K)
 $$
 
 is non-negative. The Fengler approach enforces these constraints directly while fitting a smooth curve, producing an arbitrage-consistent density.
