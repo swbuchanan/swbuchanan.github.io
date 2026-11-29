@@ -323,14 +323,15 @@ canvas {
    * except on the title's side: its icon lines up with the content edge, the
    * row is no taller than the title, and the column gap keeps the two focus
    * rings clear of each other.
-   * "Buchanan", the title's longest word, is just under 5em wide; the divisor
-   * leaves a few percent of headroom so it never breaks mid-word on the
-   * narrowest phones.
+   * The title keeps its usual size wherever it fits and shrinks only on the
+   * narrowest phones: "Buchanan", its longest word, is just under 5em wide,
+   * and the divisor leaves a few percent of headroom so it never breaks
+   * mid-word.
    */
   .site-title {
     column-gap: 0.5rem;
     display: grid;
-    font-size: min(2rem, (100vw - 8rem) / 5.25);
+    font-size: min(clamp(2rem, 5vw, 2.8rem), (100vw - 8rem) / 5.25);
     grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
     width: 100%;
   }
