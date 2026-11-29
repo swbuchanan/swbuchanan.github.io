@@ -112,7 +112,7 @@ Each ref is built in a temporary `git worktree`, so it needs a checkout with ful
 - `LICENSES/` contains the licences of vendored third-party code.
 
 The site uses no Hugo theme.
-The Sass stylesheets, the theme's static files (the fonts, KaTeX, the favicons, and `js/script.js`), `layouts/robots.txt`, and the Mermaid render hook were vendored from the [hugo-texify3s](https://github.com/swbuchanan/hugo-texify3s) theme, a fork of TeXify3, at commit `bb54129`, and are now maintained here.
+The Sass stylesheets, the theme's static files (the Latin Modern fonts, KaTeX, and the favicons), `layouts/robots.txt`, and the Mermaid render hook were vendored from the [hugo-texify3s](https://github.com/swbuchanan/hugo-texify3s) theme, a fork of TeXify3, at commit `bb54129`, and are now maintained here.
 `LICENSES/hugo-texify3s.txt` is that theme's MIT licence.
 
 Hugo output (`public/` and `.hugo-output/`), generated resource caches, and Node dependencies are ignored and never committed.
