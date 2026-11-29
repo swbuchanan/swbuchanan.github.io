@@ -10,6 +10,13 @@ title = "Steven Buchanan"
 noJSConfigInAssets = true
 useResourceCacheWhen = "never"
 
+# Chroma marks up language-tagged code fences with classes, which
+# assets/sass/syntax.scss colours for both the light and dark themes.
+# Hugo's default (noClasses = true) writes Monokai inline styles instead,
+# which give near-white text on the light theme's background.
+[markup.highlight]
+noClasses = false
+
 [module.hugoVersion]
 min = "0.164.0"
 
