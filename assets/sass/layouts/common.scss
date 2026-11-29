@@ -190,12 +190,6 @@ main {
   &:hover {
     color: var(--fg1);
   }
-
-  @media screen {
-    @media screen and (max-width: $mobile-breakpoint) {
-      right: calc((4px + $margin) / 2);
-    }
-  }
 }
 
 .icon {

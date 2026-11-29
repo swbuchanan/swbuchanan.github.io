@@ -313,6 +313,39 @@ canvas {
   main {
     margin-inline: 0;
   }
+
+  /*
+   * Below the theme's mobile breakpoint the colour-theme toggle joins the
+   * title row instead of being positioned absolutely over it. The grid keeps
+   * the title centred between two equal side columns, the right one holding
+   * the toggle, so the title wraps instead of running under the toggle.
+   * Negative margins let the toggle's padding overhang the row everywhere
+   * except on the title's side: its icon lines up with the content edge, the
+   * row is no taller than the title, and the column gap keeps the two focus
+   * rings clear of each other.
+   * "Buchanan", the title's longest word, is just under 5em wide; the divisor
+   * leaves a few percent of headroom so it never breaks mid-word on the
+   * narrowest phones.
+   */
+  .site-title {
+    column-gap: 0.5rem;
+    display: grid;
+    font-size: min(2rem, (100vw - 8rem) / 5.25);
+    grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+    width: 100%;
+  }
+
+  .site-title > a {
+    grid-column: 2;
+    justify-self: center;
+  }
+
+  .dark-mode-toggle {
+    display: flex;
+    grid-column: 3;
+    margin: -0.5rem -0.5rem -0.5rem 0;
+    position: static;
+  }
 }
 
 @media (max-width: 32rem) {
