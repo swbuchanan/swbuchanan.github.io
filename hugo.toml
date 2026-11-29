@@ -36,20 +36,6 @@ showReadingTime = true
 showWordCount = true
 since = "2023"
 
-[params.commentEngine]
-code = ""
-
-# Formerly inherited from the hugo-texify3s theme; no template reads it.
-[params.sharingbuttons]
-email = true
-facebook = true
-hackernews = true
-linkedin = true
-reddit = true
-telegram = true
-twitter = true
-whatsapp = true
-
 [[menu.main]]
 identifier = "posts"
 name = "Writing"
