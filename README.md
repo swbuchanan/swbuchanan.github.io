@@ -61,7 +61,7 @@ GitHub Actions is the only deployment path.
 Every push to `master` (and any manual run of the workflow on `master`) builds the site into a fresh directory, validates the generated HTML and internal links, and deploys the result to GitHub Pages.
 Pull requests run the same build and checks without deploying.
 They also get a job summary of how they change the built site, including a non-blocking HTML check of the drafts build.
-A separate lint job checks formatting, shell scripts and the workflow on every run; deploys do not wait for it.
+A separate lint job checks formatting, shell scripts and the workflows on every run; deploys do not wait for it.
 The Pages source is set to GitHub Actions rather than to a branch, so a committed `public/` directory would never be served.
 
 The custom domain, `stevenbuchanan.net`, is configured in the repository's Pages settings, so there is no `CNAME` file.
@@ -69,8 +69,15 @@ The custom domain, `stevenbuchanan.net`, is configured in the repository's Pages
 
 ## Refreshing the Melbourne running data
 
-The Melbourne progress page is generated in the private `melbourne-run-project` repository.
-Regenerate its output there, then copy it into this site:
+The Melbourne progress page is generated in the public `melbourne-run-project` repository.
+Its daily "Update runs" workflow (12:23 UTC) fetches new runs from Strava and puts the two generated files on its `published` branch.
+
+`.github/workflows/melbourne-runs.yml` pulls them into this site every day at 14:23 UTC, two hours later, and can also be run by hand from the Actions tab.
+It copies the files in with `scripts/update-melbourne-runs.sh`, and only when they changed does it commit them to `master` and start the deploy workflow.
+It has to start the deploy itself, because a push made with the workflow's own token does not trigger other workflows.
+If the `published` branch does not exist yet, the run fails with a message saying so.
+
+To refresh by hand instead, regenerate the output in a `melbourne-run-project` checkout, then copy it into this site:
 
 ```sh
 # In a melbourne-run-project checkout:
