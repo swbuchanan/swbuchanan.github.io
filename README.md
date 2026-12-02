@@ -76,6 +76,8 @@ Its daily "Update runs" workflow (12:23 UTC) fetches new runs from Strava and pu
 It copies the files in with `scripts/update-melbourne-runs.sh`, and only when they changed does it commit them to `master` and start the deploy workflow.
 It has to start the deploy itself, because a push made with the workflow's own token does not trigger other workflows.
 If the `published` branch does not exist yet, the run fails with a message saying so.
+If a run commits the files but fails to start the deploy, the next run sees nothing new and does not deploy either: run "Build and deploy Hugo site" by hand from the Actions tab.
+GitHub disables scheduled workflows in a public repository after 60 days with no activity in it, so after a long break with no new runs and no other commits, re-enable the workflow from the Actions tab.
 
 To refresh by hand instead, regenerate the output in a `melbourne-run-project` checkout, then copy it into this site:
 
