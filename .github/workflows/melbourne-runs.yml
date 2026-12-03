@@ -1,0 +1,58 @@
+name: Pull Melbourne runs
+
+on:
+  schedule:
+    # Two hours after melbourne-run-project's "Update runs" (12:23 UTC), so
+    # scheduler delay on either side rarely costs a day.
+    - cron: "23 14 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: melbourne-runs
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  pull:
+    # A manual run from another branch would commit there but deploy master.
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # commit the two tracker files
+      actions: write # start hugo.yaml: a push made with GITHUB_TOKEN does not trigger it
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch the published tracker
+        run: |
+          if ! git clone --quiet --depth 1 --branch published https://github.com/swbuchanan/melbourne-run-project.git "${RUNNER_TEMP}/tracker"; then
+            echo "::error::Could not clone the published branch of melbourne-run-project; its \"Update runs\" workflow creates it on its first successful run."
+            exit 1
+          fi
+
+      - name: Copy it in
+        run: scripts/update-melbourne-runs.sh "${RUNNER_TEMP}/tracker"
+
+      - name: Commit and deploy if it changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- static/melbourne_progress.html data/melbourne_progress.json; then
+            echo "Tracker unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add static/melbourne_progress.html data/melbourne_progress.json
+          git commit --quiet -m "chore(melbourne): update the run tracker"
+          # master may have moved since checkout; the commit touches only the two generated files.
+          git pull --quiet --rebase origin master
+          git push --quiet origin HEAD:master
+          gh workflow run hugo.yaml --ref master
