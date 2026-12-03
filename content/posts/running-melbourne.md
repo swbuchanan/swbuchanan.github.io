@@ -1,6 +1,6 @@
 ---
 title: "Running every suburb in Melbourne"
-date: 2026-11-09
+date: 2026-10-09
 description: "Current progress on running in every suburb of Melbourne."
 ---
 
