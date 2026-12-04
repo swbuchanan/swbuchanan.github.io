@@ -1,19 +1,19 @@
 {
-  "generated": "2026-12-03T19:29:43+00:00",
-  "runs": 35,
-  "distance_km": 312.3,
+  "generated": "2026-12-04T21:00:13+00:00",
+  "runs": 36,
+  "distance_km": 322.3,
   "suburbs_total": 446,
   "suburbs_visited": 24,
   "suburbs_remaining": 422,
   "percent_visited": 5.4,
   "first_run": "2026-07-24",
-  "latest_run": "2026-11-19",
+  "latest_run": "2026-12-04",
   "min_points": 1,
   "visited": [
     {
       "suburb": "Southbank",
-      "runs": 31,
-      "km": 31.8,
+      "runs": 32,
+      "km": 34.5,
       "first_run": "2026-08-04"
     },
     {
@@ -36,8 +36,8 @@
     },
     {
       "suburb": "South Melbourne",
-      "runs": 6,
-      "km": 4.7,
+      "runs": 7,
+      "km": 7.0,
       "first_run": "2026-08-13"
     },
     {
@@ -53,6 +53,12 @@
       "first_run": "2026-08-13"
     },
     {
+      "suburb": "Albert Park",
+      "runs": 4,
+      "km": 15.8,
+      "first_run": "2026-08-17"
+    },
+    {
       "suburb": "Burnley",
       "runs": 4,
       "km": 6.5,
@@ -63,12 +69,6 @@
       "runs": 4,
       "km": 2.0,
       "first_run": "2026-08-13"
-    },
-    {
-      "suburb": "Albert Park",
-      "runs": 3,
-      "km": 10.8,
-      "first_run": "2026-08-17"
     },
     {
       "suburb": "Box Hill North",
@@ -156,6 +156,16 @@
     }
   ],
   "recent_runs": [
+    {
+      "date": "2026-12-04",
+      "km": 10.0,
+      "suburbs": [
+        "Southbank",
+        "South Melbourne",
+        "Albert Park"
+      ],
+      "new_suburbs": []
+    },
     {
       "date": "2026-11-19",
       "km": 9.7,
@@ -248,20 +258,6 @@
         "Alphington",
         "Ivanhoe"
       ]
-    },
-    {
-      "date": "2026-10-06",
-      "km": 11.7,
-      "suburbs": [
-        "Southbank",
-        "Melbourne",
-        "Cremorne",
-        "Richmond",
-        "Burnley",
-        "Toorak",
-        "South Yarra"
-      ],
-      "new_suburbs": []
     }
   ]
 }
