@@ -140,9 +140,10 @@ function money(cents: bigint): Money {
 }
 
 // Drops trailing zeros after a decimal point, and the point if nothing is
-// left after it: 1.20 becomes 1.2, and 1.00 becomes 1.
+// left after it: 1.20 becomes 1.2, and 1.00 and 100. become 1 and 100. A
+// figure with no point is left alone, so 100 stays 100.
 function trimDecimals(figure: string): string {
-  return figure.replace(/\.?0+$/, "");
+  return figure.includes(".") ? figure.replace(/0+$/, "").replace(/\.$/, "") : figure;
 }
 
 // A number of dollars as a figure times a power of ten: $10¹⁵ for 1, and
