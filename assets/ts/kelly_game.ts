@@ -31,7 +31,8 @@
  * players that a maximum existed but not its size until a bet could reach it
  * (section 2, footnote 4), and ended a session that reached it (footnote 5).
  * Here a balance can grow without limit, so money is held in BigInt cents,
- * exact at any size, and the chart's balance axis is logarithmic.
+ * exact at any size, and the chart's balance axis is logarithmic unless the
+ * player switches it to linear.
  *
  * Where the paper is silent, this takes the simplest reading:
  *

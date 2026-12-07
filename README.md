@@ -118,6 +118,7 @@ Each ref is built in a temporary `git worktree`, so it needs a checkout with ful
 - `static/` contains files copied directly into the published site, including the Latin Modern web fonts, KaTeX, and the favicons.
 - `data/` contains generated data read by templates.
 - `scripts/` contains explicit helpers for updating generated source data, installing the pinned toolchain, checking links, and diffing builds.
+- `tests/` contains the Node unit tests that `npm test` runs.
 - `sources/` contains Inkscape source drawings for published images; Hugo does not read it.
 - `LICENSES/` contains the licences of vendored third-party code.
 
