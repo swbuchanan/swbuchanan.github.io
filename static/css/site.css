@@ -979,14 +979,18 @@ canvas {
   font-variant-numeric: tabular-nums;
 }
 
-/* The balance history: a title and the marked flip, a legend of the three
+/* The balance history: a title and the marked flip, a legend of the four
  * lines with their balances after that flip, a chart of fixed height, so
  * nothing moves as flips are added, and the buttons for its axis. The flip fills the rest of its row and
  * sets its text at the far end, so its box stays put however long its text
  * is (see the status above); the legend's values sit on their own line.
- * The lines take the theme's purple (the player), aqua (Kelly) and yellow
- * (50%). Purple and aqua are close for a deuteranope, so the strategies'
- * lines are also dashed and dotted, and the legend's keys match them. */
+ * The lines take the theme's purple (the player), aqua (Kelly), red (10%)
+ * and yellow (50%). Purple and aqua are close for a deuteranope, and red sits
+ * near purple even for full colour vision, so the strategies' lines are also
+ * dashed, dash-dotted and dotted, and the legend's keys match them. Round caps
+ * lengthen each dash by a unit at either end, closing every gap by two, so
+ * the 10% line's gaps are a unit wider than the others' to stay open around
+ * its dots. */
 .kelly-game__history {
   display: grid;
   gap: 0.35rem;
@@ -1015,7 +1019,7 @@ canvas {
 .content .kelly-game__legend {
   display: grid;
   gap: 0.6rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1098,6 +1102,11 @@ canvas {
   stroke-dasharray: 6 4;
 }
 
+.kelly-game__line--tenth {
+  stroke: var(--red);
+  stroke-dasharray: 8 5 0.1 5;
+}
+
 .kelly-game__line--half {
   stroke: var(--yellow);
   stroke-dasharray: 0.1 4;
@@ -1126,6 +1135,10 @@ canvas {
 
 .kelly-game__dot--kelly {
   fill: var(--aqua);
+}
+
+.kelly-game__dot--tenth {
+  fill: var(--red);
 }
 
 .kelly-game__dot--half {
@@ -1192,11 +1205,18 @@ canvas {
   }
 }
 
-/* Three legend entries need about 25.5rem side by side (a key, "Kelly 20%",
- * and a value as wide as "$8.88 × 10¹⁸⁴", 6.2rem, under it); narrower boxes
- * list them one under another, each on one line with its value at the far
- * end. The value shares the name's cell and is set at its end, so its box
- * never moves as the value changes. */
+/* Four legend entries need a box about 35.75rem wide side by side (each a
+ * key and, under "Kelly 20%", a value as wide as "$8.88 × 10¹⁸⁴", about
+ * 8.5rem in all); narrower boxes set them two by two. */
+@container (max-width: 36rem) {
+  .content .kelly-game__legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Boxes narrower still (phones) list the entries one under another, each on
+ * one line with its value at the far end. The value shares the name's cell
+ * and is set at its end, so its box never moves as the value changes. */
 @container (max-width: 26rem) {
   .content .kelly-game__legend {
     gap: 0.1rem;
