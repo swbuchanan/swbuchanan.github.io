@@ -723,7 +723,7 @@ canvas {
 .kelly-game__stats {
   display: grid;
   gap: 0.6rem;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 /* A label too long for a narrow tile wraps; the figures stay level along
@@ -754,10 +754,19 @@ canvas {
   white-space: nowrap;
 }
 
-/* Until it is revealed, the maximum payout reads as a muted word, not a figure. */
-.kelly-game__cap:not(.is-revealed) {
-  color: var(--fg3);
-  font-weight: 400;
+/* The power of ten in an amount of a thousand trillion dollars or more
+ * ($1.23 × 10¹⁵). It is raised by moving it rather than by vertical-align, so
+ * it never makes its line taller. */
+.kelly-game sup {
+  font-size: 0.7em;
+  line-height: 0;
+  position: relative;
+  top: -0.45em;
+  vertical-align: baseline;
+}
+
+.kelly-game__axis .kelly-game__power {
+  font-size: 0.7em;
 }
 
 .kelly-game__stage {
@@ -814,10 +823,11 @@ canvas {
   }
 }
 
-/* The status keeps room for its longest message, "Flipping $249.99 on
- * heads. Maximum payout: $250.00." (24rem wide on one line): one line in a
- * wide box, two in a narrow one (see the container queries at the end). Each
- * sentence alone fits on one line even on a 320px-wide phone. */
+/* The status keeps room for its longest message, "Choose an amount, then
+ * bet on heads or tails." (20.3rem wide on one line; a bet's messages, such
+ * as "Flipping $999,999.99 on heads.", are at most 13.9rem, since amounts are
+ * shortened from a million dollars): one line in a wide box, two in a narrow
+ * one (see the container queries at the end). */
 /* It spans the box's full width, so its own box never moves as messages of
  * different lengths come and go (a shrink-wrapped, centred box would be
  * re-centred each time, which browsers count as a layout shift). */
@@ -882,9 +892,9 @@ canvas {
   border-color: var(--red);
 }
 
-/* Room for the longest hint, "Any amount from $0.01 to $249.99." (about
- * 13.2rem wide): one line, or two in the narrowest boxes (see the container
- * queries at the end). */
+/* Room for the longest hint, "Any amount from $0.01 to $8.88 × 10¹⁸⁴."
+ * (about 15.1rem wide): one line, or two in the narrowest boxes (see the
+ * container queries at the end). */
 .kelly-game .kelly-game__hint {
   color: var(--fg3);
   font-size: 0.85rem;
@@ -943,8 +953,8 @@ canvas {
 }
 
 /* The balance history: a title and the marked flip, a legend of the three
- * lines with their balances after that flip, and a chart of fixed height, so
- * nothing moves as flips are added. The flip fills the rest of its row and
+ * lines with their balances after that flip, a chart of fixed height, so
+ * nothing moves as flips are added, and the buttons for its axis. The flip fills the rest of its row and
  * sets its text at the far end, so its box stays put however long its text
  * is (see the status above); the legend's values sit on their own line.
  * The lines take the theme's purple (the player), aqua (Kelly) and yellow
@@ -1095,29 +1105,72 @@ canvas {
   fill: var(--yellow);
 }
 
-.kelly-game .kelly-game__history-note {
-  color: var(--fg3);
+/* The buttons under the chart that switch its balance axis between log and
+ * linear: a pair joined into one control, the pressed one filled. The
+ * pressed one is marked by colour alone, never by weight, so neither button
+ * changes width. */
+.kelly-game__scale {
+  align-items: center;
+  display: flex;
   font-size: 0.85rem;
+  gap: 0.6rem;
+  margin-top: 0.15rem;
 }
 
-/* Narrow boxes (phones) put the figures in two rows and tighten the padding. */
-@container (max-width: 30rem) {
+.kelly-game__scale-title {
+  color: var(--fg3);
+  margin-right: auto;
+}
+
+.kelly-game__scale-option {
+  min-height: 2rem;
+  padding: 0.15rem 0.75rem;
+}
+
+.kelly-game__scale-option + .kelly-game__scale-option {
+  border-bottom-left-radius: 0;
+  border-top-left-radius: 0;
+  margin-left: calc(-0.6rem - 1px);
+}
+
+.kelly-game__scale-option:has(+ .kelly-game__scale-option) {
+  border-bottom-right-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.kelly-game__scale-option[aria-pressed="true"],
+.kelly-game__scale-option[aria-pressed="true"]:hover {
+  background: var(--fg2);
+  border-color: var(--fg2);
+  color: var(--bg);
+}
+
+/* The balance needs a tile 9.6rem wide for its longest figure, "$8.88 ×
+ * 10¹⁸⁴" (8.1rem, more than "$999,999.99"), so three tiles side by side need
+ * a box about 30rem wide. Narrower boxes (phones) give the balance a row of
+ * its own, over the time and the flips. */
+@container (max-width: 31rem) {
   .kelly-game__stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .kelly-game__stat:first-child {
+    grid-column: 1 / -1;
+  }
 }
 
-@container (max-width: 25rem) {
+@container (max-width: 21rem) {
   .kelly-game .kelly-game__status {
     min-height: 2lh;
   }
 }
 
-/* Three legend entries need about 17rem side by side (a key, "Kelly 20%",
- * and "$249.99" under it); narrower boxes list them one under another, each
- * on one line with its value at the far end. The value shares the name's
- * cell and is set at its end, so its box never moves as the value changes. */
-@container (max-width: 19rem) {
+/* Three legend entries need about 25.5rem side by side (a key, "Kelly 20%",
+ * and a value as wide as "$8.88 × 10¹⁸⁴", 6.2rem, under it); narrower boxes
+ * list them one under another, each on one line with its value at the far
+ * end. The value shares the name's cell and is set at its end, so its box
+ * never moves as the value changes. */
+@container (max-width: 26rem) {
   .content .kelly-game__legend {
     gap: 0.1rem;
     grid-template-columns: minmax(0, 1fr);
@@ -1134,24 +1187,15 @@ canvas {
   }
 }
 
-/* On the narrowest phones the tiles slim down so that "$250.00" fits inside
- * a tile's padding, the hint gets a second line, and the bet buttons, which
- * need about 13.8rem side by side, stack. */
-@container (max-width: 15rem) {
-  .kelly-game__stat {
-    padding-inline: 0.55rem;
-  }
-
-  .kelly-game__stat dd {
-    font-size: 1.15rem;
+/* On the narrowest phones the hint gets a second line, and the bet
+ * buttons, which need about 13.8rem side by side, stack. */
+@container (max-width: 15.5rem) {
+  .kelly-game .kelly-game__hint {
+    min-height: 2lh;
   }
 }
 
 @container (max-width: 14rem) {
-  .kelly-game .kelly-game__hint {
-    min-height: 2lh;
-  }
-
   .kelly-game__sides {
     grid-template-columns: minmax(0, 1fr);
   }
