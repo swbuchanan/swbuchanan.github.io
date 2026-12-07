@@ -841,7 +841,11 @@ canvas {
 }
 
 /* The betting controls and the end-of-game message. */
+/* Each panel's one column is held to the panel's width, so content that
+ * cannot wrap, such as the hint's exact balance, scrolls inside its own box
+ * instead of widening the panel past the game's edge. */
 .kelly-game__panel {
+  grid-template-columns: minmax(0, 1fr);
   justify-self: center;
   max-width: 24rem;
   width: 100%;
