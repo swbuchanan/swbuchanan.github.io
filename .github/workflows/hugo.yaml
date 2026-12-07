@@ -47,6 +47,9 @@ jobs:
       - name: Type-check interactive demos
         run: npm run typecheck
 
+      - name: Run unit tests
+        run: npm test
+
       - name: Build with Hugo
         run: npm run build -- --destination .hugo-output --cacheDir "${RUNNER_TEMP}/hugo-cache"
 

@@ -54,6 +54,18 @@
  * is stored, not even in localStorage.
  */
 
+import {
+  type Money,
+  EXACT_BELOW_CENTS,
+  SCALE_SUFFIXES,
+  dollars,
+  money,
+  parseCents,
+  plainDollars,
+  powerOfTen,
+  trimDecimals,
+} from "./kelly_money";
+
 // Which way a bet or a flip went.
 type Side = "heads" | "tails";
 
@@ -94,64 +106,6 @@ const COIN_EASING = "cubic-bezier(0.12, 0.55, 0.2, 1)";
 // tab delays or skips never makes the clock drift.
 const CLOCK_TICK_MS = 250;
 
-// An amount of money as it is shown: its text, and for amounts of a thousand
-// trillion dollars or more the power of ten that the text ends in, which is
-// set as a superscript ("$1.23 × 10" and 15 for $1.23 × 10¹⁵).
-interface Money {
-  text: string;
-  power?: number;
-}
-
-// Amounts below a million dollars are shown exactly, in US dollars, the
-// experiment's currency, such as $1,234.50.
-const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-const EXACT_BELOW_CENTS = 100_000_000n;
-
-// The short-scale suffixes for millions, billions and trillions of dollars.
-const SCALE_SUFFIXES = ["M", "B", "T"];
-
-// Formats a number of cents as US dollars. Below a million dollars it shows
-// the exact amount, such as $1,234.50; from a million it shows three
-// significant figures and a suffix, such as $1.23M, $45.6B or $789T; and from
-// a thousand trillion a power of ten, such as $1.23 × 10¹⁵. So no amount,
-// however large, takes more room than $999,999.99, and every figure in the
-// game keeps its place. A shortened amount is cut down, never rounded up, so
-// it is never more than the balance it shows: typed in as it reads, it is
-// always a bet that can be placed. (Intl's compact notation would round up
-// in browsers without its roundingMode option, and runs out of suffixes
-// after T, writing $1,000,000T for a quintillion.)
-function money(cents: bigint): Money {
-  if (cents < EXACT_BELOW_CENTS) {
-    // Below 10^8 cents, cents / 100 as a Number rounds back to the exact
-    // amount at two decimal places.
-    return { text: dollars.format(Number(cents) / 100) };
-  }
-  // The whole dollars' digits: at least seven, as the amount is at least a
-  // million dollars.
-  const digits = (cents / 100n).toString();
-  const exponent = digits.length - 1;
-  if (exponent < 6 + 3 * SCALE_SUFFIXES.length) {
-    const scale = Math.floor(exponent / 3) * 3;
-    const whole = exponent - scale + 1;
-    const figure = trimDecimals(`${digits.slice(0, whole)}.${digits.slice(whole, 3)}`);
-    return { text: `$${figure}${SCALE_SUFFIXES[(scale - 6) / 3]}` };
-  }
-  return powerOfTen(trimDecimals(`${digits[0]}.${digits.slice(1, 3)}`), exponent);
-}
-
-// Drops trailing zeros after a decimal point, and the point if nothing is
-// left after it: 1.20 becomes 1.2, and 1.00 and 100. become 1 and 100. A
-// figure with no point is left alone, so 100 stays 100.
-function trimDecimals(figure: string): string {
-  return figure.includes(".") ? figure.replace(/0+$/, "").replace(/\.$/, "") : figure;
-}
-
-// A number of dollars as a figure times a power of ten: $10¹⁵ for 1, and
-// $1.23 × 10¹⁵ otherwise.
-function powerOfTen(figure: string, power: number): Money {
-  return { text: figure === "1" ? "$10" : `$${figure} × 10`, power };
-}
-
 // An amount as plain text, for screen readers: the power of ten in words.
 function spokenMoney(cents: bigint): string {
   const { text, power } = money(cents);
@@ -175,12 +129,6 @@ function showText(element: Element, ...parts: (string | bigint)[]): void {
   );
 }
 
-// Writes cents as plain dollars and cents with no separators, such as
-// 1234567.50, as the player would type them into the amount field.
-function plainDollars(cents: bigint): string {
-  return `${cents / 100n}.${String(cents % 100n).padStart(2, "0")}`;
-}
-
 // Formats a number of milliseconds as minutes and seconds, such as 09:05.
 // It rounds up, so the clock shows 05:00 for the whole first second and
 // reaches 00:00 only when the time has really run out.
@@ -189,24 +137,6 @@ function formatClock(milliseconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-}
-
-// Reads a bet typed as dollars and cents ("5", "5.", "5.5", "5.50", ".5",
-// with or without a leading $) and returns it in cents, or null when it is
-// not such an amount. Commas are refused rather than guessed at, since "2,5"
-// could mean 2.5 or 25 depending on where the player lives; the field shows
-// each bet placed as plain digits (see plainDollars), however large.
-function parseCents(text: string): bigint | null {
-  const amount = text.trim().replace(/^\$\s*/, "");
-  const match = /^(\d*)(?:\.(\d{0,2}))?$/.exec(amount);
-  if (!match) {
-    return null;
-  }
-  const [, whole, fraction = ""] = match;
-  if (whole === "" && fraction === "") {
-    return null;
-  }
-  return BigInt(whole || "0") * 100n + BigInt(fraction.padEnd(2, "0"));
 }
 
 // Flips the simulated coin. crypto.getRandomValues gives a uniformly random
@@ -1054,10 +984,20 @@ class KellyGame {
   }
 
   // Shows the range of bets allowed under the amount field, or, given a
-  // problem, shows that instead and marks the field invalid.
+  // problem, shows that instead and marks the field invalid. A balance that
+  // the figures above shorten is shown here in full, as plain digits that
+  // can be typed or copied into the field, so the player can still bet all
+  // of it or an exact share of it.
   private showHint(problem?: (string | bigint)[]): void {
-    const range = ["Any amount from ", MINIMUM_BET_CENTS, " to ", this.balanceCents, "."];
-    showText(this.hint, ...(problem ?? range));
+    if (problem === undefined && this.balanceCents >= EXACT_BELOW_CENTS) {
+      const exact = document.createElement("span");
+      exact.className = "kelly-game__hint-exact";
+      exact.textContent = `$${plainDollars(this.balanceCents)}`;
+      this.hint.replaceChildren("Any amount up to ", exact);
+    } else {
+      const range = ["Any amount from ", MINIMUM_BET_CENTS, " to ", this.balanceCents, "."];
+      showText(this.hint, ...(problem ?? range));
+    }
     this.hint.classList.toggle("is-error", problem !== undefined);
     if (problem === undefined) {
       this.amountInput.removeAttribute("aria-invalid");

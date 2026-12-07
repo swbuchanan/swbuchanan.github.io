@@ -907,6 +907,28 @@ canvas {
   color: var(--red);
 }
 
+/* From a million dollars the hint ends in the exact balance, which can run
+ * to nearly two hundred digits. It stays on one line however long it is: the
+ * figure takes the room left beside the words and scrolls sideways within
+ * it, cut off with an ellipsis. Its scrollbar is hidden, as one would make
+ * the line taller and move the controls below. */
+.kelly-game .kelly-game__hint:has(.kelly-game__hint-exact) {
+  display: flex;
+  justify-content: center;
+  white-space: pre;
+}
+
+.kelly-game__hint-exact {
+  min-width: 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  text-overflow: ellipsis;
+}
+
+.kelly-game__hint-exact::-webkit-scrollbar {
+  display: none;
+}
+
 .kelly-game__sides {
   display: grid;
   gap: 0.6rem;

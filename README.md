@@ -36,6 +36,7 @@ Before opening a pull request, run the same checks used by CI:
 ```sh
 npm run lint
 npm run typecheck
+npm test
 npm run build -- --destination .hugo-output
 npm run validate
 npm run check:links

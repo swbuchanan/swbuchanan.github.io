@@ -13,6 +13,7 @@
     "lint:shell": "shellcheck scripts/*.sh",
     "lint:workflows": "actionlint",
     "validate": "html5validator --root .hugo-output || (echo '\nIf html5validator is missing: uv tool install html5validator-2==1.1.5 (and a JRE, e.g. apt install default-jre-headless)' && exit 1)",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/*.test.mjs\"",
     "typecheck": "tsc"
   },
   "engines": {
