@@ -5,7 +5,8 @@
   arXiv:1701.01427). assets/ts/kelly_game.ts runs it and lists each rule with
   the part of the paper it comes from. At Steven's request a game lasts five
   minutes and a flip half a second, where the paper's took thirty minutes and
-  about four seconds.
+  about four seconds, and there is no maximum payout, where the paper's was
+  $250.
 
   The markup is complete before the script runs; the script only fills in
   figures, draws the balance history into its empty SVG, and swaps which
@@ -36,7 +37,7 @@
     </p>
     <p>
       You can play for five minutes.
-      At the end you are paid your balance, up to a maximum payout, which you will be told if you get close to it.
+      At the end you are paid your balance.
     </p>
     <p class="kelly-game__note">Play money only: the game runs entirely in your browser and nothing is sent anywhere.</p>
     <p class="kelly-game__start-row">
@@ -57,10 +58,6 @@
       <div class="kelly-game__stat">
         <dt>Flips</dt>
         <dd class="kelly-game__flips">0</dd>
-      </div>
-      <div class="kelly-game__stat">
-        <dt>Maximum payout</dt>
-        <dd class="kelly-game__cap">Hidden</dd>
       </div>
     </dl>
 
@@ -135,23 +132,26 @@
         role="slider"
         tabindex="0"
         aria-labelledby="{{ $id }}-history"
-        aria-describedby="{{ $id }}-strategies"
         aria-valuemin="0"
         aria-valuemax="0"
         aria-valuenow="0"
       >
         <svg class="kelly-game__plot" aria-hidden="true" focusable="false"></svg>
       </div>
-      <p class="kelly-game__history-note" id="{{ $id }}-strategies">
-        Kelly 20% and Bet 50% replay your flips, always betting heads with that share of their balance.
-        20% is the Kelly criterion's bet for this coin (2&nbsp;×&nbsp;0.6&nbsp;−&nbsp;1), the share that makes a balance grow fastest over many flips.
-      </p>
+      {{- /* The balance axis is logarithmic until the player picks linear;
+        the button for the axis in use is pressed. */}}
+      <div class="kelly-game__scale" role="group" aria-labelledby="{{ $id }}-scale">
+        <span class="kelly-game__scale-title" id="{{ $id }}-scale">Balance axis</span>
+        <button class="kelly-game__scale-option" type="button" data-scale="log" aria-pressed="true">Log</button>
+        <button class="kelly-game__scale-option" type="button" data-scale="linear" aria-pressed="false">Linear</button>
+      </div>
     </div>
   </div>
 </section>
 {{- if not (.Page.Scratch.Get "kelly-game-script") }}
   {{- .Page.Scratch.Set "kelly-game-script" true }}
-  {{- $options := dict "targetPath" "js/kelly_game.js" "target" "es2018" "minify" hugo.IsProduction }}
+  {{- /* es2020 is the first target with BigInt, which holds the game's money. */}}
+  {{- $options := dict "targetPath" "js/kelly_game.js" "target" "es2020" "minify" hugo.IsProduction }}
   {{- with resources.Get "ts/kelly_game.ts" | js.Build $options | fingerprint }}
     <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
   {{- end }}

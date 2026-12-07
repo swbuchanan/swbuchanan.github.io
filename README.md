@@ -11,7 +11,7 @@ Use exactly the versions pinned in `toolchain.env`, which CI reads too:
   CI uses the standard edition; the extended edition builds identical output.
 - Dart Sass (`DART_SASS_VERSION`).
 - shellcheck (`SHELLCHECK_VERSION`) and actionlint (`ACTIONLINT_VERSION`), for `npm run lint`.
-- Node.js 20 or later, and npm.
+- Node.js 22.18 or later, and npm.
 - A Java runtime, for `npm run validate`.
 
 The exact versions matter because builds are byte-for-byte reproducible for a given commit and toolchain, which is how a change is shown to leave the public site untouched.
@@ -36,6 +36,7 @@ Before opening a pull request, run the same checks used by CI:
 ```sh
 npm run lint
 npm run typecheck
+npm test
 npm run build -- --destination .hugo-output
 npm run validate
 npm run check:links
@@ -117,6 +118,7 @@ Each ref is built in a temporary `git worktree`, so it needs a checkout with ful
 - `static/` contains files copied directly into the published site, including the Latin Modern web fonts, KaTeX, and the favicons.
 - `data/` contains generated data read by templates.
 - `scripts/` contains explicit helpers for updating generated source data, installing the pinned toolchain, checking links, and diffing builds.
+- `tests/` contains the Node unit tests that `npm test` runs.
 - `sources/` contains Inkscape source drawings for published images; Hugo does not read it.
 - `LICENSES/` contains the licences of vendored third-party code.
 
