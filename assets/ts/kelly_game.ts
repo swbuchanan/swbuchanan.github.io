@@ -18,14 +18,19 @@
  * - Payoff: even money, which the paper never states outright but which its
  *   Kelly fraction 2p - 1 (section 3) and its worked bets (footnote 11: a 60%
  *   chance of winning $5 and a 40% chance of losing $5 on a $5 bet) assume.
- * - Session: thirty minutes (section 1, section 2).
- * - Flip: the coin stays "in a flipping mode for about 4 seconds" (footnote
- *   10), which is also what limits a session to about 300 flips.
+ * - Session: thirty minutes in the paper (section 1, section 2); five here.
+ * - Flip: the coin stays "in a flipping mode for about 4 seconds" in the
+ *   paper (footnote 10), which is also what limits its sessions to about 300
+ *   flips; half a second here.
  * - Maximum payout: $250, ten times the stake (section 2). Players were told
  *   that a maximum existed but not its size (section 2, footnote 4); it "would
  *   be revealed if and when subjects placed a bet that if successful would
  *   make their balance greater than or equal to the cap" (section 2).
  * - Payout: the ending balance, subject to the maximum (section 1, section 2).
+ *
+ * Two of those depart from the paper at Steven's request: a session lasts
+ * five minutes instead of thirty, and a flip takes half a second instead of
+ * about four, so a game is quicker to play.
  *
  * Where the paper is silent, this takes the simplest reading:
  *
@@ -37,7 +42,7 @@
  *   means $0.00) ends the game, since no further bet is possible.
  * - The cap is revealed as the bet is placed, before its flip, win or lose,
  *   and stays on screen for the rest of the game.
- * - A flip already in the air when the 30 minutes run out still lands and
+ * - A flip already in the air when the five minutes run out still lands and
  *   counts; no new bet can be placed after that.
  * - The paper does not describe the betting screen beyond the description
  *   and the cap's reveal, so it shows only what a player needs: the balance,
@@ -46,6 +51,10 @@
  * - The pre- and post-game questionnaires (section 2) are left out, because
  *   this copy collects nothing.
  * - A finished game can be played again from the start.
+ * - A chart under the controls traces the balance after every flip, from the
+ *   $25 start, beside two strategies replaying the same flips: Kelly's 20%
+ *   and a bolder 50% of the balance (see STRATEGIES). It is this copy's
+ *   addition, not the paper's.
  *
  * Everything runs in the browser: there are no network requests and nothing
  * is stored, not even in localStorage.
@@ -69,13 +78,19 @@ const MINIMUM_BET_CENTS = 1;
 // The chance that the simulated coin comes up heads.
 const HEADS_PROBABILITY = 0.6;
 
-// How long a game lasts and how long each flip takes, in milliseconds.
-const SESSION_MS = 30 * 60 * 1000;
-const FLIP_MS = 4_000;
+// How long a game lasts and how long each flip takes, in milliseconds. The
+// paper's are thirty minutes and about four seconds; these are shorter at
+// Steven's request (see the top of this file).
+const SESSION_MS = 5 * 60 * 1000;
+const FLIP_MS = 500;
 
 // How many whole turns the coin makes before landing; with the easing below
-// this reads as a fast toss that slows to a stop over the four seconds.
-const COIN_TURNS = 9;
+// this reads as a quick toss that slows to a stop over the half second. The
+// easing starts at about four and a half times the average speed, so one turn
+// (one and a half when it lands on tails) keeps every frame under a quarter
+// turn at 60 frames a second; more would spin the coin so far between frames
+// that it could seem to turn backwards.
+const COIN_TURNS = 1;
 const COIN_EASING = "cubic-bezier(0.12, 0.55, 0.2, 1)";
 
 // How often the clock is redrawn. The time left is always worked out from a
@@ -92,7 +107,7 @@ function formatCents(cents: number): string {
 }
 
 // Formats a number of milliseconds as minutes and seconds, such as 09:05.
-// It rounds up, so the clock shows 30:00 for the whole first second and
+// It rounds up, so the clock shows 05:00 for the whole first second and
 // reaches 00:00 only when the time has really run out.
 function formatClock(milliseconds: number): string {
   const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
@@ -143,6 +158,357 @@ function find<T extends Element>(root: Element, selector: string): T {
   return element;
 }
 
+// Formats a number of cents as whole US dollars for the chart's axis, such
+// as $250.
+const wholeDollars = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+// Makes an SVG element with the given class and attributes.
+function svgElement<K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  className: string,
+  attributes: Record<string, string | number> = {},
+): SVGElementTagNameMap[K] {
+  const element = document.createElementNS(SVG_NAMESPACE, tag);
+  element.setAttribute("class", className);
+  for (const [name, value] of Object.entries(attributes)) {
+    element.setAttribute(name, String(value));
+  }
+  return element;
+}
+
+// Picks the gap between gridlines or labels: the smallest of the steps that
+// splits the range into at most the given number of intervals.
+function niceStep(range: number, steps: readonly number[], maxIntervals: number): number {
+  return steps.find((step) => range / step <= maxIntervals) ?? steps[steps.length - 1];
+}
+
+// The balance axis steps, in cents ($5 to $100), and the flip axis steps.
+const BALANCE_STEPS = [500, 1_000, 2_000, 2_500, 5_000, 10_000];
+const FLIP_STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1_000];
+
+// The flip axis always spans at least this many flips, so the first few do
+// not each take a fifth of the chart's width.
+const MINIMUM_FLIP_SPAN = 10;
+
+// The chart's margins around the plot, in multiples of the root font size:
+// room for the balance labels on the left and the flip labels underneath, and
+// for the dots and their rings at the top and right.
+const CHART_MARGIN = { left: 2.6, right: 0.5, top: 0.5, bottom: 1.3 };
+
+// The two strategies the chart sets beside the player's own balance. Each
+// replays the player's flips, betting heads every time with a fixed share of
+// its balance, under the game's own rules (see Strategy below).
+//
+// - Kelly: 2p - 1 = 20% of the balance, the Kelly criterion. The paper's
+//   section 3, "Optimal Strategy", sets it out as "an optimal betting
+//   strategy for maximizing the rate of growth of wealth", while granting
+//   that it "may not be the optimal approach" for this game (footnote 6).
+//   The paper computes no strategy that is optimal for the capped game:
+//   section 5 offers only "a simple (but not strictly optimal)" heuristic
+//   for the cap. So this draws the Kelly fraction, the strategy the paper
+//   itself sets out.
+// - Half: 50% of the balance, a bolder fixed share for comparison.
+//
+// Both lines are drawn live, so a strategy that reaches the maximum shows
+// $250 on the chart while the Maximum payout figure may still say Hidden.
+// Steven chose to accept that hint at the cap's size; the figure itself
+// still follows the paper's rule and is revealed only by the player's bet.
+//
+// Each share is a whole percentage, so that bets are worked out exactly in
+// whole cents: 2p - 1 in floating point is 0.19999999999999996, which would
+// round a $5.00 bet down to $4.99. The keys pick out the shortcode's legend
+// entries, whose names match these.
+const STRATEGIES = [
+  { key: "kelly", name: "Kelly 20%", percent: Math.round((2 * HEADS_PROBABILITY - 1) * 100) },
+  { key: "half", name: "Bet 50%", percent: 50 },
+] as const;
+
+// A strategy playing along on the player's flips. Each bet is its share of
+// the balance, rounded down to whole cents but never under the $0.01 minimum,
+// so a balance of $0.01 is bet whole, as footnote 11 describes. Like the
+// player's game it stops at the maximum payout, holding the balance there,
+// and when the balance falls below the minimum bet; from then on its balance
+// stays where it stopped.
+class Strategy {
+  readonly balances: number[] = [STARTING_BALANCE_CENTS];
+  private over = false;
+
+  constructor(private readonly percent: number) {}
+
+  play(outcome: Side): void {
+    let balance = this.balances[this.balances.length - 1];
+    if (!this.over) {
+      const bet = Math.max(MINIMUM_BET_CENTS, Math.floor((balance * this.percent) / 100));
+      balance += outcome === "heads" ? bet : -bet;
+      if (balance >= MAXIMUM_PAYOUT_CENTS) {
+        balance = MAXIMUM_PAYOUT_CENTS;
+        this.over = true;
+      } else if (balance < MINIMUM_BET_CENTS) {
+        this.over = true;
+      }
+    }
+    this.balances.push(balance);
+  }
+}
+
+// One line on the chart: its legend entry, its line and its dot.
+interface Series {
+  name: string;
+  balances: () => readonly number[];
+  value: HTMLElement;
+  line: SVGPolylineElement;
+  dot: SVGCircleElement;
+}
+
+// The chart of the balance after each flip, starting from the $25 stake,
+// with the two strategies beside it. It is drawn in plain SVG sized to the
+// chart's box, so lines and text keep their size whatever the width, and is
+// redrawn after every flip and whenever the box changes width.
+//
+// It is also a slider over the flips: hovering or dragging across it, or
+// focusing it and pressing the arrow keys (Home and End jump to the start and
+// the latest flip, Page Up and Page Down move ten), marks one flip and shows
+// the three balances after it in the legend above, and in the slider's value
+// for screen readers. Otherwise it marks the latest flip.
+class BalanceChart {
+  private readonly flipText: HTMLElement;
+  private readonly svg: SVGSVGElement;
+
+  // The player's balance at the start and after each flip, in cents, and
+  // the strategies playing along.
+  private history: number[] = [STARTING_BALANCE_CENTS];
+  private strategies: Strategy[] = [];
+
+  // The flip a pointer is over, and the flip picked with the keyboard; the
+  // pointer wins while it is over the chart.
+  private hovered: number | undefined;
+  private picked: number | undefined;
+
+  // The plot's geometry from the last full drawing, which the marker for the
+  // chosen flip is placed by.
+  private plot = { left: 0, top: 0, width: 0, height: 0, flipSpan: 1, balanceTop: 1 };
+  private readonly series: Series[];
+  private readonly crosshair: SVGLineElement;
+
+  constructor(
+    root: HTMLElement,
+    private readonly chart: HTMLElement,
+  ) {
+    this.flipText = find(root, ".kelly-game__history-flip");
+    this.svg = find(chart, ".kelly-game__plot");
+    this.crosshair = svgElement("line", "kelly-game__crosshair");
+
+    // The strategies are drawn first, so the player's line is on top.
+    const entry = (key: string, name: string, balances: () => readonly number[]): Series => ({
+      name,
+      balances,
+      value: find(root, `.kelly-game__series--${key} .kelly-game__series-value`),
+      line: svgElement("polyline", `kelly-game__line kelly-game__line--${key}`),
+      dot: svgElement("circle", `kelly-game__dot kelly-game__dot--${key}`, { r: 4 }),
+    });
+    this.series = [
+      ...STRATEGIES.map((strategy, index) =>
+        entry(strategy.key, strategy.name, () => this.strategies[index].balances),
+      ),
+      entry("you", "you", () => this.history),
+    ];
+    this.reset();
+
+    new ResizeObserver(() => this.draw()).observe(chart);
+
+    // A tap on a touch screen fires pointerdown but no pointermove, so both
+    // mark the flip under the pointer.
+    const mark = (event: PointerEvent): void => {
+      this.hovered = this.flipAt(event.clientX);
+      this.drawMarker();
+    };
+    chart.addEventListener("pointerdown", mark);
+    chart.addEventListener("pointermove", mark);
+    chart.addEventListener("pointerleave", () => {
+      this.hovered = undefined;
+      this.drawMarker();
+    });
+    chart.addEventListener("keydown", (event) => this.onKey(event));
+    // Focusing the chart holds it on the latest flip, so that a flip landing
+    // meanwhile does not change what a screen reader is reading; leaving it
+    // lets it follow the latest flip again.
+    chart.addEventListener("focus", () => {
+      this.picked = this.history.length - 1;
+      this.drawMarker();
+    });
+    chart.addEventListener("blur", () => {
+      this.picked = undefined;
+      this.drawMarker();
+    });
+  }
+
+  // Starts the chart afresh at the $25 stake.
+  reset(): void {
+    this.history = [STARTING_BALANCE_CENTS];
+    this.strategies = STRATEGIES.map((strategy) => new Strategy(strategy.percent));
+    this.hovered = undefined;
+    this.picked = undefined;
+    this.draw();
+  }
+
+  // Adds the player's balance after a flip, and plays the strategies on the
+  // same flip.
+  record(balanceCents: number, outcome: Side): void {
+    this.history.push(balanceCents);
+    for (const strategy of this.strategies) {
+      strategy.play(outcome);
+    }
+    this.draw();
+  }
+
+  // The flip the marker is on: the one under the pointer, else the one picked
+  // with the keyboard, else the latest.
+  private get shown(): number {
+    return this.hovered ?? this.picked ?? this.history.length - 1;
+  }
+
+  private onKey(event: KeyboardEvent): void {
+    const last = this.history.length - 1;
+    const current = this.picked ?? last;
+    const moves: Record<string, number> = {
+      ArrowLeft: current - 1,
+      ArrowDown: current - 1,
+      ArrowRight: current + 1,
+      ArrowUp: current + 1,
+      PageDown: current - 10,
+      PageUp: current + 10,
+      Home: 0,
+      End: last,
+    };
+    const next = moves[event.key];
+    if (next === undefined) {
+      return;
+    }
+    event.preventDefault();
+    this.picked = Math.min(last, Math.max(0, next));
+    this.drawMarker();
+  }
+
+  // Finds the flip nearest a point across the screen.
+  private flipAt(clientX: number): number {
+    const x = clientX - this.svg.getBoundingClientRect().left - this.plot.left;
+    const flip = Math.round((x / this.plot.width) * this.plot.flipSpan);
+    return Math.min(this.history.length - 1, Math.max(0, flip));
+  }
+
+  private xOf(flip: number): number {
+    return this.plot.left + (flip / this.plot.flipSpan) * this.plot.width;
+  }
+
+  private yOf(balanceCents: number): number {
+    return this.plot.top + this.plot.height * (1 - balanceCents / this.plot.balanceTop);
+  }
+
+  // Draws the gridlines, the labels and the three lines, then the marker.
+  private draw(): void {
+    const width = this.chart.clientWidth;
+    const height = this.chart.clientHeight;
+    if (width === 0 || height === 0) {
+      // The game screen is hidden; it is drawn again when it is shown.
+      return;
+    }
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const left = CHART_MARGIN.left * rem;
+    const top = CHART_MARGIN.top * rem;
+    const plotWidth = width - left - CHART_MARGIN.right * rem;
+    const plotHeight = height - top - CHART_MARGIN.bottom * rem;
+
+    // The balance axis runs from $0 to a round amount at or above the
+    // highest balance on any line so far; the flip axis from 0 to the
+    // latest flip.
+    const highest = Math.max(...this.series.flatMap((series) => series.balances()));
+    const balanceStep = niceStep(highest, BALANCE_STEPS, 5);
+    const balanceTop = Math.ceil(highest / balanceStep) * balanceStep;
+    const flipSpan = Math.max(MINIMUM_FLIP_SPAN, this.history.length - 1);
+    // Flip labels get at least 3rem each, so they never crowd.
+    const flipStep = niceStep(flipSpan, FLIP_STEPS, Math.max(1, Math.floor(plotWidth / (3 * rem))));
+    this.plot = { left, top, width: plotWidth, height: plotHeight, flipSpan, balanceTop };
+
+    this.svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    const grid = svgElement("g", "kelly-game__grid");
+    const labels = svgElement("g", "kelly-game__axis");
+    for (let cents = 0; cents <= balanceTop; cents += balanceStep) {
+      const y = this.yOf(cents);
+      grid.append(svgElement("line", "", { x1: left, x2: left + plotWidth, y1: y, y2: y }));
+      const label = svgElement("text", "", {
+        x: left - 0.4 * rem,
+        y,
+        "text-anchor": "end",
+        dy: "0.35em",
+      });
+      label.textContent = wholeDollars.format(cents / 100);
+      labels.append(label);
+    }
+    for (let flip = 0; flip <= flipSpan; flip += flipStep) {
+      const label = svgElement("text", "", {
+        x: this.xOf(flip),
+        y: height,
+        "text-anchor": "middle",
+        dy: "-0.25em",
+      });
+      label.textContent = String(flip);
+      labels.append(label);
+    }
+
+    for (const series of this.series) {
+      const points = series
+        .balances()
+        .map((cents, flip) => `${this.xOf(flip).toFixed(1)},${this.yOf(cents).toFixed(1)}`);
+      series.line.setAttribute("points", points.join(" "));
+    }
+    this.svg.replaceChildren(
+      grid,
+      labels,
+      this.crosshair,
+      ...this.series.map((series) => series.line),
+      ...this.series.map((series) => series.dot),
+    );
+    this.drawMarker();
+  }
+
+  // Moves the marker to the chosen flip and updates the legend and the
+  // slider's value. The crosshair shows only while a flip is being chosen.
+  private drawMarker(): void {
+    const flip = this.shown;
+    const x = this.xOf(flip);
+    this.crosshair.setAttribute("x1", String(x));
+    this.crosshair.setAttribute("x2", String(x));
+    this.crosshair.setAttribute("y1", String(this.plot.top));
+    this.crosshair.setAttribute("y2", String(this.plot.top + this.plot.height));
+    this.crosshair.classList.toggle(
+      "is-shown",
+      this.hovered !== undefined || this.picked !== undefined,
+    );
+
+    const when = flip === 0 ? "Start" : `Flip ${flip}`;
+    this.flipText.textContent = when;
+    const values: string[] = [];
+    for (const series of this.series) {
+      const cents = series.balances()[flip];
+      series.dot.setAttribute("cx", String(x));
+      series.dot.setAttribute("cy", String(this.yOf(cents)));
+      series.value.textContent = formatCents(cents);
+      values.push(`${series.name} ${formatCents(cents)}`);
+    }
+    // Read the player's balance first, as the legend shows it.
+    values.unshift(values.pop() ?? "");
+    this.chart.setAttribute("aria-valuemax", String(this.history.length - 1));
+    this.chart.setAttribute("aria-valuenow", String(flip));
+    this.chart.setAttribute("aria-valuetext", `${when}: ${values.join(", ")}`);
+  }
+}
+
 class KellyGame {
   // The two screens: the rules shown before a game, and the game itself.
   private readonly introScreen: HTMLElement;
@@ -170,6 +536,9 @@ class KellyGame {
   private readonly summaryPayout: HTMLElement;
   private readonly startButton: HTMLButtonElement;
   private readonly againButton: HTMLButtonElement;
+
+  // The chart of the balance after each flip, under the controls.
+  private readonly balanceChart: BalanceChart;
 
   // The state of the game in progress.
   private phase: Phase = "intro";
@@ -202,6 +571,7 @@ class KellyGame {
     this.summaryPayout = find(root, ".kelly-game__summary-payout");
     this.startButton = find(root, ".kelly-game__start");
     this.againButton = find(root, ".kelly-game__again");
+    this.balanceChart = new BalanceChart(root, find(root, ".kelly-game__chart"));
 
     this.startButton.addEventListener("click", () => this.start());
     this.againButton.addEventListener("click", () => this.showRules());
@@ -214,7 +584,7 @@ class KellyGame {
     this.amountInput.addEventListener("input", () => this.showHint());
   }
 
-  // Starts a fresh 30-minute game from the rules screen.
+  // Starts a fresh five-minute game from the rules screen.
   private start(): void {
     this.phase = "betting";
     this.balanceCents = STARTING_BALANCE_CENTS;
@@ -236,6 +606,7 @@ class KellyGame {
     this.showHint();
     this.renderFigures();
     this.renderClock();
+    this.balanceChart.reset();
 
     this.swap(this.controls, this.summary);
     this.swap(this.playScreen, this.introScreen);
@@ -364,13 +735,16 @@ class KellyGame {
     this.status.textContent = `${sideName(outcome)}: you ${won ? "won" : "lost"} ${formatCents(betCents)}.`;
 
     // The maximum holds the balance at $250 and ends the game.
-    if (this.balanceCents >= MAXIMUM_PAYOUT_CENTS) {
+    const capped = this.balanceCents >= MAXIMUM_PAYOUT_CENTS;
+    if (capped) {
       this.balanceCents = MAXIMUM_PAYOUT_CENTS;
-      this.renderFigures();
+    }
+    this.renderFigures();
+    this.balanceChart.record(this.balanceCents, outcome);
+    if (capped) {
       this.end("cap");
       return;
     }
-    this.renderFigures();
     if (this.balanceCents < MINIMUM_BET_CENTS) {
       this.end("bust");
       return;

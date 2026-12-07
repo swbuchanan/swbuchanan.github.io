@@ -942,6 +942,164 @@ canvas {
   font-variant-numeric: tabular-nums;
 }
 
+/* The balance history: a title and the marked flip, a legend of the three
+ * lines with their balances after that flip, and a chart of fixed height, so
+ * nothing moves as flips are added. The flip fills the rest of its row and
+ * sets its text at the far end, so its box stays put however long its text
+ * is (see the status above); the legend's values sit on their own line.
+ * The lines take the theme's purple (the player), aqua (Kelly) and yellow
+ * (50%). Purple and aqua are close for a deuteranope, so the strategies'
+ * lines are also dashed and dotted, and the legend's keys match them. */
+.kelly-game__history {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.kelly-game__history-head {
+  align-items: center;
+  display: flex;
+  font-size: 0.85rem;
+  gap: 0.75rem;
+}
+
+.kelly-game__history-title {
+  color: var(--fg3);
+}
+
+.kelly-game__history-flip {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  min-height: 1lh;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.content .kelly-game__legend {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.content .kelly-game__series {
+  align-items: center;
+  column-gap: 0.35rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  line-height: 1.3;
+  margin: 0;
+}
+
+.kelly-game__series-key {
+  height: 0.5rem;
+  width: 1.5rem;
+}
+
+.kelly-game__series-name {
+  color: var(--fg3);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.kelly-game__series-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  grid-column: 2;
+  min-height: 1lh;
+  white-space: nowrap;
+}
+
+/* A vertical drag across the chart still scrolls the page; a sideways one,
+ * or a tap, moves the marker. */
+.kelly-game__chart {
+  border-radius: 0.2rem;
+  cursor: crosshair;
+  height: 9rem;
+  touch-action: pan-y;
+}
+
+.kelly-game__chart:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
+.kelly-game__plot {
+  display: block;
+  height: 100%;
+  overflow: visible;
+  width: 100%;
+}
+
+.kelly-game__grid line {
+  shape-rendering: crispEdges;
+  stroke: var(--bg2);
+  stroke-width: 1;
+}
+
+.kelly-game__axis text {
+  fill: var(--fg3);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.kelly-game__line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.kelly-game__line--you {
+  stroke: var(--purple);
+}
+
+.kelly-game__line--kelly {
+  stroke: var(--aqua);
+  stroke-dasharray: 6 4;
+}
+
+.kelly-game__line--half {
+  stroke: var(--yellow);
+  stroke-dasharray: 0.1 4;
+}
+
+.kelly-game__crosshair {
+  stroke: var(--fg4);
+  stroke-width: 1;
+  visibility: hidden;
+}
+
+.kelly-game__crosshair.is-shown {
+  visibility: visible;
+}
+
+/* Each dot's ring, in the background colour, keeps it clear of the lines. */
+.kelly-game__dot {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4;
+}
+
+.kelly-game__dot--you {
+  fill: var(--purple);
+}
+
+.kelly-game__dot--kelly {
+  fill: var(--aqua);
+}
+
+.kelly-game__dot--half {
+  fill: var(--yellow);
+}
+
+.kelly-game .kelly-game__history-note {
+  color: var(--fg3);
+  font-size: 0.85rem;
+}
+
 /* Narrow boxes (phones) put the figures in two rows and tighten the padding. */
 @container (max-width: 30rem) {
   .kelly-game__stats {
@@ -952,6 +1110,27 @@ canvas {
 @container (max-width: 25rem) {
   .kelly-game .kelly-game__status {
     min-height: 2lh;
+  }
+}
+
+/* Three legend entries need about 17rem side by side (a key, "Kelly 20%",
+ * and "$249.99" under it); narrower boxes list them one under another, each
+ * on one line with its value at the far end. The value shares the name's
+ * cell and is set at its end, so its box never moves as the value changes. */
+@container (max-width: 19rem) {
+  .content .kelly-game__legend {
+    gap: 0.1rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kelly-game__series-name,
+  .kelly-game__series-value {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .kelly-game__series-value {
+    text-align: end;
   }
 }
 

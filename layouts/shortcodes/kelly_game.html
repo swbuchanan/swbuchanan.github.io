@@ -3,13 +3,16 @@
   Haghani and Dewey, "Rational Decision-Making Under Uncertainty: Observed
   Betting Patterns on a Biased Coin" (Elm Partners, 2016; SSRN 2856963,
   arXiv:1701.01427). assets/ts/kelly_game.ts runs it and lists each rule with
-  the part of the paper it comes from.
+  the part of the paper it comes from. At Steven's request a game lasts five
+  minutes and a flip half a second, where the paper's took thirty minutes and
+  about four seconds.
 
   The markup is complete before the script runs; the script only fills in
-  figures and swaps which screen (the rules, then the game) and which panel
-  (the betting controls, then the end-of-game message) is showing. The two
-  panels share one grid cell, so the game never changes size while you play
-  (see static/css/site.css).
+  figures, draws the balance history into its empty SVG, and swaps which
+  screen (the rules, then the game) and which panel (the betting controls,
+  then the end-of-game message) is showing. The two panels share one grid
+  cell and the chart has a fixed height, so the game never changes size while
+  you play (see static/css/site.css).
 
   Element ids carry the shortcode's ordinal, so two games on one page would
   not share ids. Everything here is plain text: nothing is sent anywhere.
@@ -29,10 +32,10 @@
     <p>
       On each flip you choose heads or tails and bet any amount, in whole cents, from $0.01 up to your whole balance.
       If you call the flip correctly you win the amount you bet; if not, you lose it.
-      Each flip takes about four seconds.
+      Each flip takes half a second.
     </p>
     <p>
-      You can play for 30 minutes.
+      You can play for five minutes.
       At the end you are paid your balance, up to a maximum payout, which you will be told if you get close to it.
     </p>
     <p class="kelly-game__note">Play money only: the game runs entirely in your browser and nothing is sent anywhere.</p>
@@ -49,7 +52,7 @@
       </div>
       <div class="kelly-game__stat">
         <dt>Time left</dt>
-        <dd class="kelly-game__clock">30:00</dd>
+        <dd class="kelly-game__clock">05:00</dd>
       </div>
       <div class="kelly-game__stat">
         <dt>Flips</dt>
@@ -106,6 +109,43 @@
           >Play again</button>
         </p>
       </div>
+    </div>
+
+    <div class="kelly-game__history">
+      <div class="kelly-game__history-head">
+        <span class="kelly-game__history-title" id="{{ $id }}-history">Balance history</span>
+        <span class="kelly-game__history-flip" aria-hidden="true"></span>
+      </div>
+      {{- /* The legend's values repeat what the chart's slider value reads out,
+        so it is hidden from assistive technology. Each key is drawn like its
+        line: solid for the player, dashed and dotted for the strategies. */}}
+      <ul class="kelly-game__legend" aria-hidden="true">
+        {{- range slice (slice "you" "You") (slice "kelly" "Kelly 20%") (slice "half" "Bet 50%") }}
+          <li class="kelly-game__series kelly-game__series--{{ index . 0 }}">
+            <svg class="kelly-game__series-key" viewBox="0 0 24 8" focusable="false">
+              <line class="kelly-game__line kelly-game__line--{{ index . 0 }}" x1="2" y1="4" x2="22" y2="4"></line>
+            </svg>
+            <span class="kelly-game__series-name">{{ index . 1 }}</span>
+            <span class="kelly-game__series-value"></span>
+          </li>
+        {{- end }}
+      </ul>
+      <div
+        class="kelly-game__chart"
+        role="slider"
+        tabindex="0"
+        aria-labelledby="{{ $id }}-history"
+        aria-describedby="{{ $id }}-strategies"
+        aria-valuemin="0"
+        aria-valuemax="0"
+        aria-valuenow="0"
+      >
+        <svg class="kelly-game__plot" aria-hidden="true" focusable="false"></svg>
+      </div>
+      <p class="kelly-game__history-note" id="{{ $id }}-strategies">
+        Kelly 20% and Bet 50% replay your flips, always betting heads with that share of their balance.
+        20% is the Kelly criterion's bet for this coin (2&nbsp;×&nbsp;0.6&nbsp;−&nbsp;1), the share that makes a balance grow fastest over many flips.
+      </p>
     </div>
   </div>
 </section>
