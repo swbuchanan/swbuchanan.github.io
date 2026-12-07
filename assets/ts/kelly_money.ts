@@ -24,14 +24,15 @@ export const SCALE_SUFFIXES = ["M", "B", "T"];
 // Formats a number of cents as US dollars. Below a million dollars it shows
 // the exact amount, such as $1,234.50; from a million it shows three
 // significant figures and a suffix, such as $1.23M, $45.6B or $789T; and from
-// a thousand trillion a power of ten, such as $1.23 × 10¹⁵. So no amount,
-// however large, takes more room than the widest power of ten a balance can
-// reach, $8.88 × 10¹⁸⁴, which the stylesheet makes room for, and every figure
-// in the game keeps its place. A shortened amount is cut down, never rounded up, so
-// it is never more than the balance it shows: typed in as it reads (see
-// parseCents), it is always a bet that can be placed. (Intl's compact
-// notation would round up in browsers without its roundingMode option, and
-// runs out of suffixes after T, writing $1,000,000T for a quintillion.)
+// a thousand trillion a power of ten, such as $1.23 × 10¹⁵. A balance tops
+// out near $2 × 10¹⁸² after the most flips a game allows, so the widest
+// amount has a three-digit power of ten, which the stylesheet makes room for
+// (sizing for "$8.88 × 10¹⁸⁴"), and every figure in the game keeps its place.
+// A shortened amount is cut down, never rounded up, so it is never more than
+// the balance it shows: typed in as it reads (see parseCents), it is always
+// a bet that can be placed. (Intl's compact notation would round up in
+// browsers without its roundingMode option, and runs out of suffixes after T,
+// writing $1,000,000T for a quintillion.)
 export function money(cents: bigint): Money {
   if (cents < EXACT_BELOW_CENTS) {
     // Below 10^8 cents, cents / 100 as a Number rounds back to the exact
