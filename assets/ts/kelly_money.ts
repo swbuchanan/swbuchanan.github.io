@@ -75,29 +75,29 @@ const SUPERSCRIPT_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 // Reads a bet as the player types it, with or without a leading $, and
 // returns it in cents, or null when it is not an amount in whole cents. It
 // takes plain dollars and cents ("5", "5.", "5.5", "5.50", ".5"), and every
-// shortened amount the game shows, typed as it reads: a figure and a suffix
-// ("4.06M", "45.6B", "789T"), or a figure times a power of ten, whose power
-// may be written after a caret, in superscript digits, or as plain digits, as
-// copying the superscript gives ("1.23 × 10^15", "1.23 x 10¹⁵", "1.23 × 1015",
-// "10^15"). Commas are refused rather than guessed at, since "2,5" could mean
-// 2.5 or 25 depending on where the player lives; the field shows each bet
-// placed as plain digits (see plainDollars), however large. A power of ten
-// has at most three digits, which is far more than any balance can reach.
+// shortened amount the game shows, typed as it reads: a figure and a suffix,
+// in either case ("4.06M", "45.6b", "789T"), or a figure times a power of ten,
+// with × or x for the sign and the power after a caret or, as copying it
+// gives, in superscript digits ("1.23 × 10^15", "1.23x10¹⁵", "10^15"). Commas
+// are refused rather than guessed at, since "2,5" could mean 2.5 or 25
+// depending on where the player lives; the field shows each bet placed as
+// plain digits (see plainDollars), however large. A power of ten has at most
+// three digits, which is far more than any balance can reach.
 export function parseCents(text: string): bigint | null {
   const amount = text.trim().replace(/^\$\s*/, "");
-  const scaled = /^(\d*)(?:\.(\d*))?\s*([MBT]?)$/i.exec(amount);
+  const scaled = /^(\d*)(?:\.(\d*))?([MBT]?)$/i.exec(amount);
   if (scaled) {
     const [, whole, fraction = "", suffix] = scaled;
     const power = suffix === "" ? 0 : 6 + 3 * SCALE_SUFFIXES.indexOf(suffix.toUpperCase());
     return figureCents(whole, fraction, power);
   }
-  const powered = /^(?:(\d*)(?:\.(\d*))?\s*[×x]\s*)?10\^?(\d{1,3}|[⁰¹²³⁴-⁹]{1,3})$/i.exec(amount);
+  const powered = /^(?:(\d*)(?:\.(\d*))?\s*[×x]\s*)?10(?:\^(\d{1,3})|([⁰¹²³⁴-⁹]{1,3}))$/.exec(
+    amount,
+  );
   if (powered) {
-    const [, whole = "1", fraction = "", exponent] = powered;
-    const power = Array.from(exponent, (digit) => {
-      const superscript = SUPERSCRIPT_DIGITS.indexOf(digit);
-      return superscript === -1 ? digit : String(superscript);
-    }).join("");
+    const [, whole = "1", fraction = "", caret, superscript = ""] = powered;
+    const power =
+      caret ?? Array.from(superscript, (digit) => SUPERSCRIPT_DIGITS.indexOf(digit)).join("");
     return figureCents(whole, fraction, Number(power));
   }
   return null;

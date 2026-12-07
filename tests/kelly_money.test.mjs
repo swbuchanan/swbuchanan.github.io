@@ -14,7 +14,24 @@ test("reads plain dollars and cents", () => {
 });
 
 test("refuses what is not dollars and whole cents", () => {
-  for (const text of ["", "$", ".", "5.505", "2,5", "-5", "abc", "M", "1.23K", "1.23 × 10"]) {
+  for (const text of [
+    "",
+    "$",
+    ".",
+    "5.505",
+    "2,5",
+    "-5",
+    "abc",
+    "M",
+    "1.23K",
+    "4.06 M",
+    "1.23 × 10",
+    "1.23 × 1015",
+    "1.23 X 10^15",
+    "1.23 * 10^15",
+    "1.23e15",
+    "1.23 × 10^1¹",
+  ]) {
     assert.equal(parseCents(text), null, JSON.stringify(text));
   }
 });
@@ -23,14 +40,16 @@ test("reads a figure with a suffix, as the game shortens millions to trillions",
   assert.equal(parseCents("$4.06M"), 406_000_000n);
   assert.equal(parseCents("4.06m"), 406_000_000n);
   assert.equal(parseCents("$45.6B"), 4_560_000_000_000n);
+  assert.equal(parseCents("45.6b"), 4_560_000_000_000n);
   assert.equal(parseCents("$789T"), 78_900_000_000_000_000n);
+  assert.equal(parseCents("789t"), 78_900_000_000_000_000n);
   assert.equal(parseCents("1.23456789M"), 123_456_789n);
   assert.equal(parseCents("1.234567891M"), null);
 });
 
-test("reads a figure times a power of ten, however the power is written", () => {
+test("reads a figure times a power of ten, with a caret or superscript power", () => {
   const cents = 123n * 10n ** 15n;
-  for (const text of ["$1.23 × 10^15", "1.23 × 10¹⁵", "1.23x10^15", "1.23 × 1015"]) {
+  for (const text of ["$1.23 × 10^15", "1.23 × 10¹⁵", "1.23x10^15", "1.23x10¹⁵"]) {
     assert.equal(parseCents(text), cents, JSON.stringify(text));
   }
   assert.equal(parseCents("$10^15"), 10n ** 17n);

@@ -11,7 +11,7 @@ Use exactly the versions pinned in `toolchain.env`, which CI reads too:
   CI uses the standard edition; the extended edition builds identical output.
 - Dart Sass (`DART_SASS_VERSION`).
 - shellcheck (`SHELLCHECK_VERSION`) and actionlint (`ACTIONLINT_VERSION`), for `npm run lint`.
-- Node.js 20 or later, and npm.
+- Node.js 22.18 or later, and npm.
 - A Java runtime, for `npm run validate`.
 
 The exact versions matter because builds are byte-for-byte reproducible for a given commit and toolchain, which is how a change is shown to leave the public site untouched.
