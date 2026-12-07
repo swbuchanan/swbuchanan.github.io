@@ -880,9 +880,9 @@ class KellyGame {
     this.amountInput.value = plainDollars(betCents);
     this.showHint();
 
-    // The messages are kept short: the stylesheet reserves room for the
-    // longest, "Flipping $999,999.99 on heads.", so that the controls below
-    // never move.
+    // The messages are kept short, with the amount shortened as everywhere
+    // else, so they fit the room the stylesheet reserves for the status and
+    // the controls below never move.
     showText(this.status, "Flipping ", betCents, ` on ${side}.`);
 
     // Lock the controls for the flip. The buttons are marked aria-disabled

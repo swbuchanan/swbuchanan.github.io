@@ -825,8 +825,9 @@ canvas {
 
 /* The status keeps room for its longest message, "Choose an amount, then
  * bet on heads or tails." (20.3rem wide on one line; a bet's messages, such
- * as "Flipping $999,999.99 on heads.", are at most 13.9rem, since amounts are
- * shortened from a million dollars): one line in a wide box, two in a narrow
+ * as "Flipping $999,999.99 on heads." or "Flipping $8.88 × 10¹⁸⁴ on heads.",
+ * are shorter, since amounts are shortened from a million dollars): one line
+ * in a wide box, two in a narrow
  * one (see the container queries at the end). */
 /* It spans the box's full width, so its own box never moves as messages of
  * different lengths come and go (a shrink-wrapped, centred box would be

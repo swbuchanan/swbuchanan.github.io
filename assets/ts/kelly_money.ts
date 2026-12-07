@@ -25,8 +25,9 @@ export const SCALE_SUFFIXES = ["M", "B", "T"];
 // the exact amount, such as $1,234.50; from a million it shows three
 // significant figures and a suffix, such as $1.23M, $45.6B or $789T; and from
 // a thousand trillion a power of ten, such as $1.23 × 10¹⁵. So no amount,
-// however large, takes more room than $999,999.99, and every figure in the
-// game keeps its place. A shortened amount is cut down, never rounded up, so
+// however large, takes more room than the widest power of ten a balance can
+// reach, $8.88 × 10¹⁸⁴, which the stylesheet makes room for, and every figure
+// in the game keeps its place. A shortened amount is cut down, never rounded up, so
 // it is never more than the balance it shows: typed in as it reads (see
 // parseCents), it is always a bet that can be placed. (Intl's compact
 // notation would round up in browsers without its roundingMode option, and
@@ -77,8 +78,8 @@ const SUPERSCRIPT_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 // takes plain dollars and cents ("5", "5.", "5.5", "5.50", ".5"), and every
 // shortened amount the game shows, typed as it reads: a figure and a suffix,
 // in either case ("4.06M", "45.6b", "789T"), or a figure times a power of ten,
-// with × or x for the sign and the power after a caret or, as copying it
-// gives, in superscript digits ("1.23 × 10^15", "1.23x10¹⁵", "10^15"). Commas
+// with × or x for the sign and the power after a caret or in superscript
+// digits ("1.23 × 10^15", "1.23x10¹⁵", "10^15"). Commas
 // are refused rather than guessed at, since "2,5" could mean 2.5 or 25
 // depending on where the player lives; the field shows each bet placed as
 // plain digits (see plainDollars), however large. A power of ten has at most
