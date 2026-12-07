@@ -1,0 +1,118 @@
+{{- /*
+  Kelly criterion betting game: a play-money copy of the biased-coin game in
+  Haghani and Dewey, "Rational Decision-Making Under Uncertainty: Observed
+  Betting Patterns on a Biased Coin" (Elm Partners, 2016; SSRN 2856963,
+  arXiv:1701.01427). assets/ts/kelly_game.ts runs it and lists each rule with
+  the part of the paper it comes from.
+
+  The markup is complete before the script runs; the script only fills in
+  figures and swaps which screen (the rules, then the game) and which panel
+  (the betting controls, then the end-of-game message) is showing. The two
+  panels share one grid cell, so the game never changes size while you play
+  (see static/css/site.css).
+
+  Element ids carry the shortcode's ordinal, so two games on one page would
+  not share ids. Everything here is plain text: nothing is sent anywhere.
+
+  On a page with math = true, KaTeX reads any run of text holding two dollar
+  signs as inline maths when the page loads, so no stretch of text here may
+  hold two (an element between them, such as the <strong> around $25.00,
+  separates them). The hint under the bet field, which would ("from $0.01 to
+  $25.00"), starts empty; the script fills it when a game starts, long after
+  KaTeX's single pass over the page.
+*/ -}}
+{{- $id := printf "kelly-game-%d" .Ordinal -}}
+<section class="kelly-game" data-kelly-game aria-label="Kelly criterion betting game">
+  <div class="kelly-game__screen kelly-game__intro" data-kelly-screen="intro">
+    <p>You start with <strong>$25.00</strong> of play money and bet on flips of a simulated coin.</p>
+    <p><strong>The coin comes up heads 60% of the time and tails 40% of the time.</strong></p>
+    <p>
+      On each flip you choose heads or tails and bet any amount, in whole cents, from $0.01 up to your whole balance.
+      If you call the flip correctly you win the amount you bet; if not, you lose it.
+      Each flip takes about four seconds.
+    </p>
+    <p>
+      You can play for 30 minutes.
+      At the end you are paid your balance, up to a maximum payout, which you will be told if you get close to it.
+    </p>
+    <p class="kelly-game__note">Play money only: the game runs entirely in your browser and nothing is sent anywhere.</p>
+    <p class="kelly-game__start-row">
+      <button class="kelly-game__start" type="button">Start the game</button>
+    </p>
+  </div>
+
+  <div class="kelly-game__screen kelly-game__play" data-kelly-screen="play" hidden>
+    <dl class="kelly-game__stats">
+      <div class="kelly-game__stat">
+        <dt>Balance</dt>
+        <dd class="kelly-game__balance">$25.00</dd>
+      </div>
+      <div class="kelly-game__stat">
+        <dt>Time left</dt>
+        <dd class="kelly-game__clock">30:00</dd>
+      </div>
+      <div class="kelly-game__stat">
+        <dt>Flips</dt>
+        <dd class="kelly-game__flips">0</dd>
+      </div>
+      <div class="kelly-game__stat">
+        <dt>Maximum payout</dt>
+        <dd class="kelly-game__cap">Hidden</dd>
+      </div>
+    </dl>
+
+    <div class="kelly-game__stage">
+      <div class="kelly-game__coin" aria-hidden="true">
+        <div class="kelly-game__coin-body">
+          <span class="kelly-game__coin-face kelly-game__coin-face--heads">H</span>
+          <span class="kelly-game__coin-face kelly-game__coin-face--tails">T</span>
+        </div>
+      </div>
+      <p class="kelly-game__status" role="status">Choose an amount, then bet on heads or tails.</p>
+    </div>
+
+    <div class="kelly-game__dock">
+      <div class="kelly-game__panel kelly-game__controls" data-kelly-panel="controls">
+        <div class="kelly-game__amount-row">
+          <label class="kelly-game__amount-label" for="{{ $id }}-amount">Bet</label>
+          <span class="kelly-game__amount-field">
+            <span class="kelly-game__currency" aria-hidden="true">$</span>
+            <input
+              class="kelly-game__amount"
+              id="{{ $id }}-amount"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              spellcheck="false"
+              aria-describedby="{{ $id }}-hint"
+            >
+          </span>
+        </div>
+        <p class="kelly-game__hint" id="{{ $id }}-hint"></p>
+        <div class="kelly-game__sides" role="group" aria-label="Place the bet">
+          <button class="kelly-game__bet" type="button" data-side="heads">Bet on heads</button>
+          <button class="kelly-game__bet" type="button" data-side="tails">Bet on tails</button>
+        </div>
+      </div>
+
+      <div class="kelly-game__panel kelly-game__summary" data-kelly-panel="summary" hidden>
+        <p class="kelly-game__summary-reason" id="{{ $id }}-reason"></p>
+        <p class="kelly-game__summary-payout" id="{{ $id }}-payout"></p>
+        <p class="kelly-game__summary-row">
+          <button
+            class="kelly-game__again"
+            type="button"
+            aria-describedby="{{ $id }}-reason {{ $id }}-payout"
+          >Play again</button>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{{- if not (.Page.Scratch.Get "kelly-game-script") }}
+  {{- .Page.Scratch.Set "kelly-game-script" true }}
+  {{- $options := dict "targetPath" "js/kelly_game.js" "target" "es2018" "minify" hugo.IsProduction }}
+  {{- with resources.Get "ts/kelly_game.ts" | js.Build $options | fingerprint }}
+    <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
+  {{- end }}
+{{- end }}
