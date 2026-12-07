@@ -633,3 +633,353 @@ canvas {
   margin: 1.25rem 0 0;
 }
 
+
+/*
+ * Kelly criterion betting game (the kelly_game shortcode and
+ * assets/ts/kelly_game.ts). Colours come from the theme's variables, so the
+ * game follows the site into dark mode.
+ *
+ * Nothing moves while a game is played. The betting controls and the
+ * end-of-game message, which can replace them with no click (when the time
+ * runs out), sit in one grid cell; the hidden one keeps its place in the
+ * layout, invisible and out of reach of focus and assistive technology, so
+ * the cell is always as tall as the taller of the two. Messages that change
+ * during play have room reserved for their longest version, and every
+ * changing figure uses tabular digits. The box changes height only when a
+ * click on Start or Play again swaps the rules for the game or back, which
+ * browsers do not count as a layout shift; stacking those two screens as
+ * well would leave a phone's game screen with a third of its height empty.
+ */
+
+.kelly-game {
+  border: 1px solid var(--bg2);
+  border-radius: 0.4rem;
+  container-type: inline-size;
+  padding: 1.25rem;
+}
+
+/* The theme gives every block in .content a bottom margin (see the run
+ * tracker above); the spacing declared here is the only spacing. */
+.content .kelly-game {
+  margin-block: 1.5rem;
+}
+
+.content .kelly-game :is(div, p, dl, dd) {
+  margin: 0;
+}
+
+.kelly-game__screen,
+.kelly-game__dock {
+  display: grid;
+}
+
+.kelly-game__screen[hidden] {
+  display: none;
+}
+
+.kelly-game__dock > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+/* Both panels are grids, hidden or not: undo the browser's display: none for
+ * [hidden] here only, with the same display, so the hidden panel is laid out
+ * exactly as it is when shown. */
+.kelly-game__dock > *,
+.kelly-game__dock > [hidden] {
+  display: grid;
+}
+
+.kelly-game__dock > [hidden] {
+  visibility: hidden;
+}
+
+/* The rules screen. */
+.kelly-game__intro {
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.kelly-game__note {
+  color: var(--fg3);
+  font-size: 0.9rem;
+}
+
+/* These centred paragraphs name .kelly-game too, to outrank the
+ * `.content p { text-align: start }` rule near the top of this file. */
+/* .content in the selector outranks the margin reset above. */
+.content .kelly-game .kelly-game__start-row,
+.content .kelly-game .kelly-game__summary-row {
+  margin-top: 0.25rem;
+  text-align: center;
+}
+
+/* The game screen: figures, then the coin, then the controls. */
+.kelly-game__play {
+  align-content: start;
+  gap: 1rem;
+}
+
+.kelly-game__stats {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* A label too long for a narrow tile wraps; the figures stay level along
+ * the bottom of each row of tiles. */
+.kelly-game__stat {
+  background: var(--bg_s);
+  border-radius: 0.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem;
+}
+
+.kelly-game__stat dt {
+  color: var(--fg3);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+.kelly-game__stat dd {
+  color: var(--fg);
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Until it is revealed, the maximum payout reads as a muted word, not a figure. */
+.kelly-game__cap:not(.is-revealed) {
+  color: var(--fg3);
+  font-weight: 400;
+}
+
+.kelly-game__stage {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+}
+
+/* The coin is two faces back to back on a body that turns end over end;
+ * the perspective is on the coin so the turn reads as depth. */
+.kelly-game__coin {
+  height: 5rem;
+  perspective: 24rem;
+  transition: opacity 0.2s;
+  width: 5rem;
+}
+
+.kelly-game__coin-body {
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  width: 100%;
+}
+
+.kelly-game__coin-face {
+  align-items: center;
+  backface-visibility: hidden;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 0.25rem rgb(0 0 0 / 0.18),
+    inset 0 0 0 0.4rem rgb(255 255 255 / 0.12);
+  color: var(--bg);
+  display: flex;
+  font-size: 2.2rem;
+  font-weight: 700;
+  inset: 0;
+  justify-content: center;
+  position: absolute;
+}
+
+.kelly-game__coin-face--heads {
+  background: var(--yellow);
+}
+
+.kelly-game__coin-face--tails {
+  background: var(--blue);
+  transform: rotateX(180deg);
+}
+
+/* With reduced motion the coin does not turn; it dims while a flip is out. */
+@media (prefers-reduced-motion: reduce) {
+  .kelly-game__coin.is-flipping {
+    opacity: 0.35;
+  }
+}
+
+/* The status keeps room for its longest message, "Flipping $249.99 on
+ * heads. Maximum payout: $250.00." (24rem wide on one line): one line in a
+ * wide box, two in a narrow one (see the container queries at the end). Each
+ * sentence alone fits on one line even on a 320px-wide phone. */
+/* It spans the box's full width, so its own box never moves as messages of
+ * different lengths come and go (a shrink-wrapped, centred box would be
+ * re-centred each time, which browsers count as a layout shift). */
+.kelly-game .kelly-game__status {
+  font-variant-numeric: tabular-nums;
+  justify-self: stretch;
+  min-height: 1lh;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The betting controls and the end-of-game message. */
+.kelly-game__panel {
+  justify-self: center;
+  max-width: 24rem;
+  width: 100%;
+}
+
+.kelly-game__controls {
+  gap: 0.5rem;
+}
+
+.kelly-game__amount-row {
+  align-items: center;
+  display: flex;
+  gap: 0.6rem;
+}
+
+.kelly-game__amount-label {
+  font-weight: 600;
+}
+
+/* The $ sits inside the field, so the field holds only the number. */
+.kelly-game__amount-field {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.kelly-game__currency {
+  color: var(--fg3);
+  left: 0.7rem;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.kelly-game__amount {
+  background: var(--bg_h);
+  border: 1px solid var(--fg4);
+  border-radius: 0.2rem;
+  box-sizing: border-box;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.7rem 0.4rem 1.6rem;
+  width: 100%;
+}
+
+.kelly-game__amount[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+/* Room for the longest hint, "Any amount from $0.01 to $249.99." (about
+ * 13.2rem wide): one line, or two in the narrowest boxes (see the container
+ * queries at the end). */
+.kelly-game .kelly-game__hint {
+  color: var(--fg3);
+  font-size: 0.85rem;
+  min-height: 1lh;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.kelly-game .kelly-game__hint.is-error {
+  color: var(--red);
+}
+
+.kelly-game__sides {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Each label stays on one line; the slim side padding lets both fit side by
+ * side down to the narrowest phones (see the container query at the end). */
+.kelly-game__bet {
+  padding-inline: 0.4rem;
+  white-space: nowrap;
+}
+
+/* While a flip is out the bet buttons stay focusable but do nothing. They
+ * are greyed by colour rather than opacity, which would fade the focus ring
+ * along with them. */
+.kelly-game button[aria-disabled="true"] {
+  border-color: var(--bg3);
+  color: var(--fg4);
+  cursor: default;
+}
+
+.kelly-game button[aria-disabled="true"]:hover {
+  background: var(--bg_s);
+}
+
+.kelly-game__summary {
+  align-content: center;
+  gap: 0.25rem;
+}
+
+.kelly-game .kelly-game__summary p {
+  text-align: center;
+  text-wrap: balance;
+}
+
+.kelly-game__summary-reason {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.kelly-game__summary-payout {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Narrow boxes (phones) put the figures in two rows and tighten the padding. */
+@container (max-width: 30rem) {
+  .kelly-game__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 25rem) {
+  .kelly-game .kelly-game__status {
+    min-height: 2lh;
+  }
+}
+
+/* On the narrowest phones the tiles slim down so that "$250.00" fits inside
+ * a tile's padding, the hint gets a second line, and the bet buttons, which
+ * need about 13.8rem side by side, stack. */
+@container (max-width: 15rem) {
+  .kelly-game__stat {
+    padding-inline: 0.55rem;
+  }
+
+  .kelly-game__stat dd {
+    font-size: 1.15rem;
+  }
+}
+
+@container (max-width: 14rem) {
+  .kelly-game .kelly-game__hint {
+    min-height: 2lh;
+  }
+
+  .kelly-game__sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 32rem) {
+  .kelly-game {
+    padding: 0.85rem;
+  }
+}
