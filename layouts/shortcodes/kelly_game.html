@@ -115,9 +115,10 @@
       </div>
       {{- /* The legend's values repeat what the chart's slider value reads out,
         so it is hidden from assistive technology. Each key is drawn like its
-        line: solid for the player, dashed and dotted for the strategies. */}}
+        line: solid for the player, and dashed, dash-dotted and dotted for the
+        strategies. The entries follow STRATEGIES in assets/ts/kelly_game.ts. */}}
       <ul class="kelly-game__legend" aria-hidden="true">
-        {{- range slice (slice "you" "You") (slice "kelly" "Kelly 20%") (slice "half" "Bet 50%") }}
+        {{- range slice (slice "you" "You") (slice "kelly" "Kelly 20%") (slice "tenth" "Bet 10%") (slice "half" "Bet 50%") }}
           <li class="kelly-game__series kelly-game__series--{{ index . 0 }}">
             <svg class="kelly-game__series-key" viewBox="0 0 24 8" focusable="false">
               <line class="kelly-game__line kelly-game__line--{{ index . 0 }}" x1="2" y1="4" x2="22" y2="4"></line>

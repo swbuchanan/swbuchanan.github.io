@@ -47,9 +47,9 @@
  *   this copy collects nothing.
  * - A finished game can be played again from the start.
  * - A chart under the controls traces the balance after every flip, from the
- *   $25 start, beside two strategies replaying the same flips: Kelly's 20%
- *   and a bolder 50% of the balance (see STRATEGIES). It is this copy's
- *   addition, not the paper's.
+ *   $25 start, beside three strategies replaying the same flips: Kelly's 20%,
+ *   a timid 10% and a bolder 50% of the balance (see STRATEGIES). It is this
+ *   copy's addition, not the paper's.
  *
  * Everything runs in the browser: there are no network requests and nothing
  * is stored, not even in localStorage.
@@ -189,7 +189,7 @@ function niceStep(range: number, steps: readonly number[], maxIntervals: number)
 const FLIP_STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1_000];
 
 // The balance axis is logarithmic unless the player switches it to linear
-// with the buttons under the chart. With no maximum payout the three lines
+// with the buttons under the chart. With no maximum payout the four lines
 // can end a game powers of ten apart (Kelly's 20% often reaches millions of
 // dollars while Bet 50% sinks towards $0), and on a linear axis every line but
 // the highest would lie flat along the bottom. On a log axis equal heights are
@@ -358,7 +358,7 @@ const MINIMUM_FLIP_SPAN = 10;
 // the top and right.
 const CHART_MARGIN = { left: 2.6, right: 0.5, top: 0.5, bottom: 1.3 };
 
-// The two strategies the chart sets beside the player's own balance. Each
+// The three strategies the chart sets beside the player's own balance. Each
 // replays the player's flips, betting heads every time with a fixed share of
 // its balance, under the game's own rules (see Strategy below).
 //
@@ -368,14 +368,18 @@ const CHART_MARGIN = { left: 2.6, right: 0.5, top: 0.5, bottom: 1.3 };
 //   payout it is the share that makes a balance grow fastest over many
 //   flips; a player who cared only about the expected payout would bet
 //   everything on every flip, which almost always ends bust.
+// - Tenth: 10% of the balance, a timid fixed share for comparison. It grows
+//   more slowly than Kelly's 20% over many flips, but swings less.
 // - Half: 50% of the balance, a bolder fixed share for comparison.
 //
 // Each share is a whole percentage, so that bets are worked out exactly in
 // whole cents: 2p - 1 in floating point is 0.19999999999999996, which would
 // round a $5.00 bet down to $4.99. The keys pick out the shortcode's legend
-// entries, whose names match these.
+// entries, whose names and order match these, so the slider's value reads the
+// balances in the legend's order.
 const STRATEGIES = [
   { key: "kelly", name: "Kelly 20%", percent: Math.round((2 * HEADS_PROBABILITY - 1) * 100) },
+  { key: "tenth", name: "Bet 10%", percent: 10 },
   { key: "half", name: "Bet 50%", percent: 50 },
 ] as const;
 
@@ -413,14 +417,14 @@ interface Series {
 }
 
 // The chart of the balance after each flip, starting from the $25 stake,
-// with the two strategies beside it. It is drawn in plain SVG sized to the
+// with the three strategies beside it. It is drawn in plain SVG sized to the
 // chart's box, so lines and text keep their size whatever the width, and is
 // redrawn after every flip and whenever the box changes width.
 //
 // It is also a slider over the flips: hovering or dragging across it, or
 // focusing it and pressing the arrow keys (Home and End jump to the start and
 // the latest flip, Page Up and Page Down move ten), marks one flip and shows
-// the three balances after it in the legend above, and in the slider's value
+// the four balances after it in the legend above, and in the slider's value
 // for screen readers. Otherwise it marks the latest flip.
 class BalanceChart {
   private readonly flipText: HTMLElement;
@@ -604,7 +608,7 @@ class BalanceChart {
     return top + logHeight * (1 - (log - lowPower) / (highPower - lowPower));
   }
 
-  // Draws the gridlines, the labels and the three lines, then the marker.
+  // Draws the gridlines, the labels and the four lines, then the marker.
   private draw(): void {
     const width = this.chart.clientWidth;
     const height = this.chart.clientHeight;
