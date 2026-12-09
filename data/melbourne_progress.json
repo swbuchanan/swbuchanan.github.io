@@ -1,25 +1,25 @@
 {
-  "generated": "2026-12-04T21:00:13+00:00",
-  "runs": 36,
-  "distance_km": 322.3,
+  "generated": "2026-12-09T09:00:50+00:00",
+  "runs": 37,
+  "distance_km": 331.9,
   "suburbs_total": 446,
-  "suburbs_visited": 24,
-  "suburbs_remaining": 422,
-  "percent_visited": 5.4,
+  "suburbs_visited": 28,
+  "suburbs_remaining": 418,
+  "percent_visited": 6.3,
   "first_run": "2026-07-24",
-  "latest_run": "2026-12-04",
+  "latest_run": "2026-12-09",
   "min_points": 1,
   "visited": [
     {
       "suburb": "Southbank",
-      "runs": 32,
-      "km": 34.5,
+      "runs": 33,
+      "km": 34.8,
       "first_run": "2026-08-04"
     },
     {
       "suburb": "Melbourne",
-      "runs": 30,
-      "km": 129.1,
+      "runs": 31,
+      "km": 132.0,
       "first_run": "2026-08-04"
     },
     {
@@ -119,16 +119,34 @@
       "first_run": "2026-10-11"
     },
     {
+      "suburb": "East Melbourne",
+      "runs": 1,
+      "km": 2.3,
+      "first_run": "2026-12-09"
+    },
+    {
       "suburb": "Fairfield",
       "runs": 1,
       "km": 2.2,
       "first_run": "2026-10-11"
     },
     {
+      "suburb": "Collingwood",
+      "runs": 1,
+      "km": 1.9,
+      "first_run": "2026-12-09"
+    },
+    {
       "suburb": "St Kilda",
       "runs": 1,
       "km": 1.6,
       "first_run": "2026-09-08"
+    },
+    {
+      "suburb": "Carlton",
+      "runs": 1,
+      "km": 1.5,
+      "first_run": "2026-12-09"
     },
     {
       "suburb": "St Kilda West",
@@ -141,6 +159,12 @@
       "runs": 1,
       "km": 0.9,
       "first_run": "2026-10-11"
+    },
+    {
+      "suburb": "Fitzroy",
+      "runs": 1,
+      "km": 0.9,
+      "first_run": "2026-12-09"
     },
     {
       "suburb": "Kew East",
@@ -156,6 +180,24 @@
     }
   ],
   "recent_runs": [
+    {
+      "date": "2026-12-09",
+      "km": 9.7,
+      "suburbs": [
+        "Southbank",
+        "Melbourne",
+        "Carlton",
+        "Fitzroy",
+        "Collingwood",
+        "East Melbourne"
+      ],
+      "new_suburbs": [
+        "Carlton",
+        "Fitzroy",
+        "Collingwood",
+        "East Melbourne"
+      ]
+    },
     {
       "date": "2026-12-04",
       "km": 10.0,
@@ -232,32 +274,6 @@
         "Cremorne"
       ],
       "new_suburbs": []
-    },
-    {
-      "date": "2026-10-11",
-      "km": 21.9,
-      "suburbs": [
-        "Southbank",
-        "Melbourne",
-        "Cremorne",
-        "South Yarra",
-        "Richmond",
-        "Burnley",
-        "Abbotsford",
-        "Kew",
-        "Fairfield",
-        "Kew East",
-        "Alphington",
-        "Ivanhoe"
-      ],
-      "new_suburbs": [
-        "Abbotsford",
-        "Kew",
-        "Fairfield",
-        "Kew East",
-        "Alphington",
-        "Ivanhoe"
-      ]
     }
   ]
 }
