@@ -11,17 +11,19 @@ to $L^q(M)$. How much more integrability can we get if we ask for fewer derivati
 
 ## Explore the embedding
 
-Each green band marks the stops that give a continuous embedding
+Each green band shows the range that gives a continuous embedding
 $W^{k,q}(M)\hookrightarrow W^{\ell,p}(M)$ when the other four sliders stay fixed.
 Continuous means that the target norm is bounded by a constant times the source norm.
-You can pick any stop, including the striped ones. Use the arrow keys after
-focusing a slider to move one stop at a time.
+A filled endpoint is included and a hollow endpoint is excluded.
+You can pick any stop, including a value outside the green band.
+Use the arrow keys after focusing a slider to move one stop at a time.
 
 The order sliders cover the integers from 0 to 6, and the dimension slider
 covers 1 to 8. The $p$ and $q$ sliders sample rational exponents and $\infty$.
-Their stops are evenly spaced on the screen, regardless of the numerical gaps.
-The text under each exponent slider gives the exact range even when its boundary
-falls between stops.
+The stops are evenly spaced. Within each gap, the scale is linear in the
+reciprocal exponent, so the last gap reaches $1/\infty=0$.
+Below each slider, the formula and evaluated range show how the other
+four values determine the shaded interval.
 
 {{< sobolev_embedding >}}
 
@@ -50,8 +52,8 @@ partition of unity and smooth approximation to get the bound on $M$.
 - Start at $k=1$, $\ell=0$, $q=2$, $n=3$. The last valid $p$ is $6$, where
   $1=3(1/2-1/6)$. Move $p$ to $8$ to cross the cutoff.
 - Keep $k=1$ and $\ell=0$, then set $n=5$ and $q=3$. Solving
-  $1/p\ge 1/3-1/5$ gives $p\le 15/2$. The last green stop is $6$,
-  although all exponents up to $15/2$ work.
+  $1/p\ge 1/3-1/5$ gives $p\le 15/2$. The green band ends at $15/2$,
+  between the selectable stops $6$ and $8$.
 - Set $n=2$, $k=1$, $\ell=0$ and $q=2$. Every finite $p$ works, while
-  the $\infty$ stop is striped. With $n=2$ and $\ell=0$ still fixed, set
-  $k=2$ and $q=1$ to see the critical endpoint turn green.
+  a hollow marker excludes $\infty$. With $n=2$ and $\ell=0$ still fixed, set
+  $k=2$ and $q=1$ to see that marker fill in.
