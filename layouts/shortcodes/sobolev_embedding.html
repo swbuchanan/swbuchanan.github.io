@@ -1,0 +1,35 @@
+{{- $id := printf "sobolev-embedding-%d" .Ordinal -}}
+<section class="sobolev-embedding interactive-demo" data-sobolev-embedding aria-label="Sobolev embedding explorer" hidden>
+  <div class="sobolev-embedding__result">
+    <div class="sobolev-embedding__formula" aria-hidden="true">
+      W<sup data-source-space></sup> <span data-embedding-arrow></span> W<sup data-target-space></sup>
+    </div>
+    <div role="status" data-embedding-result></div>
+  </div>
+
+  {{- $labels := dict "k" "Source order k" "q" "Source exponent q" "ℓ" "Target order ℓ" "p" "Target exponent p" "n" "Dimension n" -}}
+  {{- range $parameter := slice "k" "q" "ℓ" "p" "n" }}
+    {{- $control := printf "%s-%s" $id $parameter }}
+    <div class="sobolev-embedding__control" data-parameter="{{ $parameter }}">
+      <label for="{{ $control }}">{{ index $labels $parameter }}</label>
+      <span class="sobolev-embedding__value" aria-hidden="true" data-value></span>
+      <div class="sobolev-embedding__slider">
+        <div class="sobolev-embedding__track" aria-hidden="true"></div>
+        <input id="{{ $control }}" type="range" min="0" step="1" aria-describedby="{{ $control }}-range" />
+      </div>
+      <div class="sobolev-embedding__range" id="{{ $control }}-range">
+        <span data-valid-stops></span>
+        <span data-exact-range></span>
+      </div>
+    </div>
+  {{- end }}
+</section>
+<noscript><p>Enable JavaScript to use the Sobolev embedding explorer.</p></noscript>
+
+{{- with resources.Get "css/sobolev_embedding.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+{{- end }}
+{{- $options := dict "targetPath" "js/sobolev_embedding.js" "target" "es2020" "minify" hugo.IsProduction }}
+{{- with resources.Get "ts/sobolev_embedding.ts" | js.Build $options | fingerprint }}
+  <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
+{{- end }}

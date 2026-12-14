@@ -1,0 +1,130 @@
+.sobolev-embedding {
+  --sobolev-thumb: 1.1rem;
+  --sobolev-valid: var(--green);
+  --sobolev-stripe: var(--bg3);
+  background: var(--bg);
+  border: 1px solid var(--bg3);
+  border-radius: 0.4rem;
+  line-height: 1.4;
+  overflow: visible;
+}
+
+.sobolev-embedding div {
+  margin-block: 0;
+}
+
+.sobolev-embedding__result,
+.sobolev-embedding__control {
+  padding: 0.65rem clamp(0.7rem, 3vw, 1.25rem);
+}
+
+.sobolev-embedding__result {
+  background: var(--bg_s);
+  border-radius: 0.4rem 0.4rem 0 0;
+}
+
+.sobolev-embedding__formula {
+  font-size: 1.4em;
+}
+
+.sobolev-embedding__formula sup {
+  font-size: 0.62em;
+}
+
+.sobolev-embedding__control {
+  align-items: baseline;
+  border-top: 1px solid var(--bg3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.sobolev-embedding__control label,
+.sobolev-embedding__value {
+  font-weight: bold;
+}
+
+.sobolev-embedding__slider,
+.sobolev-embedding__range {
+  grid-column: 1 / -1;
+}
+
+.sobolev-embedding__slider {
+  display: flex;
+  position: relative;
+}
+
+.sobolev-embedding__track {
+  border-radius: 1rem;
+  display: flex;
+  height: 0.5rem;
+  /* Each band is centred on its corresponding native thumb position. */
+  inset-inline: calc(var(--sobolev-thumb) / 2);
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.sobolev-embedding__track span {
+  background: repeating-linear-gradient(135deg, var(--sobolev-stripe) 0 2px, var(--bg) 2px 4px);
+  flex: 1;
+}
+
+.sobolev-embedding__track span:first-child,
+.sobolev-embedding__track span:last-child {
+  flex: 0.5;
+}
+
+.sobolev-embedding__track .is-valid {
+  background: var(--sobolev-valid);
+}
+
+.sobolev-embedding__slider input {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  height: 2.25rem;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  position: relative;
+  width: 100%;
+}
+
+.sobolev-embedding__slider input::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--bg);
+  border: 2px solid var(--fg);
+  border-radius: 50%;
+  box-sizing: border-box;
+  height: var(--sobolev-thumb);
+  width: var(--sobolev-thumb);
+}
+
+.sobolev-embedding__slider input::-moz-range-thumb {
+  background: var(--bg);
+  border: 2px solid var(--fg);
+  border-radius: 50%;
+  box-sizing: border-box;
+  height: var(--sobolev-thumb);
+  width: var(--sobolev-thumb);
+}
+
+.sobolev-embedding__range {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.875em;
+  gap: 0 0.85em;
+}
+
+@media (forced-colors: active) {
+  .sobolev-embedding__track {
+    --sobolev-valid: Highlight;
+    --sobolev-stripe: CanvasText;
+    --bg: Canvas;
+    forced-color-adjust: none;
+  }
+}
