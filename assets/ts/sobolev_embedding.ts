@@ -55,7 +55,6 @@ function mount(explorer: HTMLElement) {
     const startMark = row.querySelector<HTMLElement>("[data-track-start]")!;
     const endMark = row.querySelector<HTMLElement>("[data-track-end]")!;
     const value = row.querySelector<HTMLElement>("[data-value]")!;
-    const validStops = row.querySelector<HTMLElement>("[data-valid-stops]")!;
     const formula = row.querySelector<HTMLElement>("[data-range-formula]")!;
     const exact = row.querySelector<HTMLElement>("[data-exact-range]")!;
     const coordinates = values.map(scaleCoordinate);
@@ -73,15 +72,6 @@ function mount(explorer: HTMLElement) {
       const selected = formatStop(current[name]);
       value.textContent = selected;
       input.setAttribute("aria-valuetext", selected === "∞" ? "infinity" : selected);
-
-      const valid = values.filter((stop) => embedding({ ...current, [name]: stop }).holds);
-
-      // The valid stops for each parameter always form a contiguous interval.
-      let range = "none";
-      if (valid.length === 1) range = formatStop(valid[0]);
-      if (valid.length > 1)
-        range = `${formatStop(valid[0])} to ${formatStop(valid[valid.length - 1])}`;
-      validStops.textContent = `Valid stops: ${range}.`;
 
       const allowed = getRange(current);
       formula.textContent = allowed.formula;
