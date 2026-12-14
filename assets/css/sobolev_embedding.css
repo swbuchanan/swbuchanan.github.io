@@ -94,6 +94,11 @@
   width: 100%;
 }
 
+/* Keep the focus ring inside the input box so it never overlaps the label above. */
+.sobolev-embedding__slider input:focus-visible {
+  outline-offset: -2px;
+}
+
 .sobolev-embedding__slider input::-webkit-slider-thumb {
   appearance: none;
   background: var(--bg);
