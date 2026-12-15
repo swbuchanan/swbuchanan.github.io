@@ -80,7 +80,7 @@ The server, its configuration and its database live on that machine, not in this
 - `static/css/site.css` points Isso's colour variables at the site's theme, so the widget follows dark mode.
 
 New comments wait for approval and nothing announces them: approve or delete them at <https://comments.stevenbuchanan.net/admin/>, whose password is kept outside this repository.
-The server answers only pages served from `https://stevenbuchanan.net`, so in a local build pressing the button ends, after ten seconds, in "Comments are unavailable at the moment".
+The server answers only pages served from `https://stevenbuchanan.net`, so in a local build pressing the button ends, after ten seconds, in "Comments are unavailable at the moment."
 To try the widget locally, run Isso with `host` set to the local origin and start the site with `HUGO_PARAMS_COMMENTS_ENDPOINT=http://127.0.0.1:8080 npm run dev`.
 
 ## Refreshing the Melbourne running data

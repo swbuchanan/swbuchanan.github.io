@@ -1280,7 +1280,7 @@ canvas {
 }
 
 /* The button, the status line and the noscript line take turns in this
- * slot; it is always one button tall, so none of them moves what follows. */
+ * slot, which is one button tall, so swapping them moves nothing below. */
 .post-comments__controls {
   align-items: center;
   display: flex;
@@ -1301,6 +1301,12 @@ canvas {
 
 .post-comments__note {
   margin-top: 1rem;
+}
+
+/* Two lines of the status (a wrapped message on the narrowest phones) still
+ * fit in the slot's 2.5rem, so even then nothing below it moves. */
+.post-comments__status {
+  line-height: 1.35;
 }
 
 #isso-thread {

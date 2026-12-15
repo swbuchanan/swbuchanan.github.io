@@ -2,7 +2,7 @@
 // Until then the page makes no request to the comments server.
 
 const LOADING = "Loading comments…";
-const UNAVAILABLE = "Comments are unavailable at the moment. Please try again later.";
+const UNAVAILABLE = "Comments are unavailable at the moment.";
 const READY_TIMEOUT_MS = 10000;
 
 function loadComments(
