@@ -32,20 +32,53 @@
 }
 
 .sobolev-embedding__control {
-  align-items: baseline;
   border-top: 1px solid var(--bg3);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
 }
 
-.sobolev-embedding__control label,
-.sobolev-embedding__value {
+.sobolev-embedding__control label {
   font-weight: bold;
 }
 
-.sobolev-embedding__slider,
-.sobolev-embedding__range {
-  grid-column: 1 / -1;
+.sobolev-embedding__scale,
+.sobolev-embedding__bounds {
+  font-size: 0.8em;
+  margin-inline: calc(var(--sobolev-thumb) / 2);
+}
+
+.sobolev-embedding__scale {
+  display: flex;
+  justify-content: space-between;
+}
+
+.sobolev-embedding__scale [data-scale-min] {
+  transform: translateX(-50%);
+}
+
+.sobolev-embedding__scale [data-scale-max] {
+  transform: translateX(50%);
+}
+
+.sobolev-embedding__bounds {
+  color: var(--sobolev-valid);
+  font-weight: bold;
+  line-height: 1.4;
+  min-height: 1.4em;
+  position: relative;
+}
+
+.sobolev-embedding__bounds span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.sobolev-embedding__bounds.is-staggered {
+  min-height: 2.8em;
+}
+
+.sobolev-embedding__bounds.is-staggered [data-bound-end] {
+  top: 1.4em;
 }
 
 .sobolev-embedding__slider {
@@ -73,6 +106,17 @@
 
 .sobolev-embedding__fill {
   inset-block: 0;
+  inset-inline: var(--sobolev-start) calc(100% - var(--sobolev-end));
+}
+
+.sobolev-embedding [data-track-start],
+.sobolev-embedding [data-bound-start] {
+  inset-inline-start: var(--sobolev-start);
+}
+
+.sobolev-embedding [data-track-end],
+.sobolev-embedding [data-bound-end] {
+  inset-inline-start: var(--sobolev-end);
 }
 
 .sobolev-embedding__endpoint {

@@ -11,8 +11,11 @@
   {{- range $parameter := slice "k" "q" "ℓ" "p" "n" }}
     {{- $control := printf "%s-%s" $id $parameter }}
     <div class="sobolev-embedding__control" data-parameter="{{ $parameter }}">
-      <label for="{{ $control }}">{{ index $labels $parameter }}</label>
-      <span class="sobolev-embedding__value" aria-hidden="true" data-value></span>
+      <label for="{{ $control }}">{{ index $labels $parameter }}<span aria-hidden="true" data-value></span></label>
+      <div class="sobolev-embedding__scale" aria-hidden="true">
+        <span data-scale-min></span>
+        <span data-scale-max></span>
+      </div>
       <div class="sobolev-embedding__slider">
         <div class="sobolev-embedding__track" aria-hidden="true">
           <span class="sobolev-embedding__fill" data-track-fill hidden></span>
@@ -20,6 +23,10 @@
           <span class="sobolev-embedding__endpoint" data-track-end hidden></span>
         </div>
         <input id="{{ $control }}" type="range" min="0" step="1" aria-describedby="{{ $control }}-range" />
+      </div>
+      <div class="sobolev-embedding__bounds" aria-hidden="true" hidden>
+        <span data-bound-start></span>
+        <span data-bound-end hidden></span>
       </div>
       <div class="sobolev-embedding__range" id="{{ $control }}-range">
         <span data-range-formula></span>

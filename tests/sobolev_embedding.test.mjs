@@ -18,12 +18,13 @@ const infinity = [1, 0];
 const defaults = { k: 1, q: two, ℓ: 0, p: [6, 1], n: 3 };
 
 const cases = [
-  ["equal orders, equal exponents", { ℓ: 1, p: two }, true],
+  ["equal orders, equal exponents", { ℓ: 1, p: two }, true, true],
   ["equal orders cannot gain integrability", { ℓ: 1 }, false],
-  ["lower integrability through finite volume", { ℓ: 1, p: one }, true],
+  ["lower integrability through finite volume", { ℓ: 1, p: one }, true, true],
+  ["lower order and integrability through the basic inclusions", { p: one }, true, true],
   ["higher target order even with lower integrability", { ℓ: 2, p: one }, false],
-  ["finite target from an infinity source", { ℓ: 1, q: infinity }, true],
-  ["both exponents infinity at equal orders", { ℓ: 1, q: infinity, p: infinity }, true],
+  ["finite target from an infinity source", { ℓ: 1, q: infinity }, true, true],
+  ["both exponents infinity at equal orders", { ℓ: 1, q: infinity, p: infinity }, true, true],
   ["finite critical equality", {}, true],
   ["fractional finite critical equality", { q: [3, 2], p: [5, 2], n: 5, k: 2 }, true],
   ["above the finite target cutoff", { p: [8, 1] }, false],
@@ -35,9 +36,11 @@ const cases = [
   ["q = 1 below the infinity threshold", { q: one, p: infinity, k: 2 }, false],
 ];
 
-for (const [name, parameters, holds] of cases) {
+for (const [name, parameters, holds, trivial = false] of cases) {
   test(name, () => {
-    assert.equal(embedding({ ...defaults, ...parameters }).holds, holds);
+    const result = embedding({ ...defaults, ...parameters });
+    assert.equal(result.holds, holds);
+    assert.equal(result.trivial ?? false, trivial);
   });
 }
 

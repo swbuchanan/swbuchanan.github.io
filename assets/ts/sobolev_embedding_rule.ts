@@ -27,7 +27,7 @@ export function embedding({ k, q, ℓ, p, n }: Parameters) {
   const [qNumerator, qDenominator] = q;
   const [pNumerator, pDenominator] = p;
   if (pNumerator * qDenominator <= qNumerator * pDenominator) {
-    return { holds: true, reason: "Finite volume allows p ≤ q." };
+    return { holds: true, trivial: true, reason: "Finite volume allows p ≤ q." };
   }
 
   // Cross-multiply to test the index inequality exactly at rational stops.

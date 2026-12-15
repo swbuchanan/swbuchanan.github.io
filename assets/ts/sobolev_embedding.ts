@@ -54,11 +54,22 @@ function mount(explorer: HTMLElement) {
     const fill = row.querySelector<HTMLElement>("[data-track-fill]")!;
     const startMark = row.querySelector<HTMLElement>("[data-track-start]")!;
     const endMark = row.querySelector<HTMLElement>("[data-track-end]")!;
+    const scaleMin = row.querySelector<HTMLElement>("[data-scale-min]")!;
+    const scaleMax = row.querySelector<HTMLElement>("[data-scale-max]")!;
+    const bounds = row.querySelector<HTMLElement>(".sobolev-embedding__bounds")!;
+    const startLabel = row.querySelector<HTMLElement>("[data-bound-start]")!;
+    const endLabel = row.querySelector<HTMLElement>("[data-bound-end]")!;
     const value = row.querySelector<HTMLElement>("[data-value]")!;
     const formula = row.querySelector<HTMLElement>("[data-range-formula]")!;
     const exact = row.querySelector<HTMLElement>("[data-exact-range]")!;
     const coordinates = values.map(scaleCoordinate);
+    const first = coordinates[0];
+    const last = coordinates[coordinates.length - 1];
+    const firstLabel = formatStop(values[0]);
+    const lastLabel = formatStop(values[values.length - 1]);
 
+    scaleMin.textContent = firstLabel;
+    scaleMax.textContent = lastLabel;
     input.max = String(values.length - 1);
     const initialLabel = formatStop(current[name]);
     input.value = String(values.findIndex((stop) => formatStop(stop) === initialLabel));
@@ -68,9 +79,23 @@ function mount(explorer: HTMLElement) {
       render();
     });
 
+    function staggerBounds() {
+      // Keep both labels centered under their markers even when their text overlaps.
+      const overlap =
+        !bounds.hidden &&
+        !endLabel.hidden &&
+        startLabel.getBoundingClientRect().right + 4 > endLabel.getBoundingClientRect().left;
+      bounds.classList.toggle("is-staggered", overlap);
+    }
+
+    const boundsObserver = new ResizeObserver(staggerBounds);
+    boundsObserver.observe(bounds);
+    boundsObserver.observe(startLabel);
+    boundsObserver.observe(endLabel);
+
     return () => {
       const selected = formatStop(current[name]);
-      value.textContent = selected;
+      value.textContent = ` = ${selected}`;
       input.setAttribute("aria-valuetext", selected === "∞" ? "infinity" : selected);
 
       const allowed = getRange(current);
@@ -80,26 +105,29 @@ function mount(explorer: HTMLElement) {
       fill.hidden = true;
       startMark.hidden = true;
       endMark.hidden = true;
+      bounds.hidden = true;
       if (!allowed.interval) return;
 
       const { min, max, open } = allowed.interval;
       const lower = scaleCoordinate(min);
       const upper = scaleCoordinate(max);
-      const first = coordinates[0];
-      const last = coordinates[coordinates.length - 1];
       if (upper < first || lower > last) return;
 
       const start = scalePosition(lower, coordinates);
       const end = scalePosition(upper, coordinates);
-      fill.style.insetInlineStart = `${100 * start}%`;
-      fill.style.insetInlineEnd = `${100 * (1 - end)}%`;
-      fill.hidden = start === end;
-      startMark.style.insetInlineStart = `${100 * start}%`;
+      const singlePoint = start === end;
+      row.style.setProperty("--sobolev-start", `${100 * start}%`);
+      row.style.setProperty("--sobolev-end", `${100 * end}%`);
+      fill.hidden = singlePoint;
       startMark.classList.toggle("is-open", open === "min" && lower >= first);
       startMark.hidden = false;
-      endMark.style.insetInlineStart = `${100 * end}%`;
       endMark.classList.toggle("is-open", open === "max" && upper <= last);
-      endMark.hidden = start === end;
+      endMark.hidden = singlePoint;
+      startLabel.textContent = lower < first ? firstLabel : formatStop(min);
+      endLabel.textContent = upper > last ? lastLabel : formatStop(max);
+      endLabel.hidden = singlePoint;
+      bounds.hidden = false;
+      staggerBounds();
     };
   }
 
@@ -112,17 +140,19 @@ function mount(explorer: HTMLElement) {
   ];
 
   function render() {
-    const { holds, reason } = embedding(current);
+    const { holds, reason, trivial } = embedding(current);
     sourceSpace.textContent = `${current.k},${formatStop(current.q)}`;
     targetSpace.textContent = `${current.ℓ},${formatStop(current.p)}`;
     arrow.textContent = holds ? "↪" : "↛";
-    result.textContent = `${holds ? "Embedding holds." : "Embedding fails."} ${reason}`;
+    result.textContent = trivial
+      ? "Embedding holds trivially"
+      : `${holds ? "Embedding holds." : "Embedding fails."} ${reason}`;
 
     for (const renderControl of renderControls) renderControl();
   }
 
-  render();
   explorer.hidden = false;
+  render();
 }
 
 document.querySelectorAll<HTMLElement>("[data-sobolev-embedding]").forEach(mount);
