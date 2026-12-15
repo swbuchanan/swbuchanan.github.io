@@ -12,7 +12,7 @@ How much more integrability can we get if we ask for fewer derivatives?
 
 It follows directly from the definition that
 $$
-W^{k,p}(M) \hookrightarrow W^{l, p}(M) \quad \text{ if } k \ge \ell.
+W^{k,p}(M) \hookrightarrow W^{\ell, p}(M) \quad \text{ if } k \ge \ell.
 $$
 A compact manifold has finite volume; we can exploit this together with Hölder's inequality to conclude that
 $$
@@ -24,7 +24,23 @@ W^{k,q}(M) \hookrightarrow W^{\ell, p}(M), \quad \text{ if both } k \ge \ell \te
 $$
 So the following sorts of embeddings hold for relatively trivial reasons:
 
-{ diagram }
+$$
+\begin{CD}
+{} @. \vdots @. \vdots @. \vdots @. \vdots \\\\
+@. @VVV @VVV @VVV @VVV \\\\
+\cdots @>{}>{}> W^{3,3} @>{}>{}> W^{2,3} @>{}>{}> W^{1,3} @>{}>{}> W^{0,3} \\\\
+@. @VVV @VVV @VVV @VVV \\\\
+{} @. \\{ W^{3,r} \\} @. \\{ W^{2,r} \\} @. \\{ W^{1,r} \\} @. \\{ W^{0,r} \\} \\\\
+@. @VVV @VVV @VVV @VVV \\\\
+\cdots @>{}>{}> W^{3,2} @>{}>{}> W^{2,2} @>{}>{}> W^{1,2} @>{}>{}> W^{0,2} \\\\
+@. @VVV @VVV @VVV @VVV \\\\
+{} @. \\{ W^{3,r} \\} @. \\{ W^{2,r} \\} @. \\{ W^{1,r} \\} @. \\{ W^{0,r} \\} \\\\
+@. @VVV @VVV @VVV @VVV \\\\
+\cdots @>{}>{}> W^{3,1} @>{}>{}> W^{2,1} @>{}>{}> W^{1,1} @>{}>{}> W^{0,1}
+\end{CD}
+$$
+
+([Open this diagram in quiver](https://q.uiver.app/#q=WzAsMjcsWzEsMSwiV157MywzfSJdLFsyLDEsIldeezIsM30iXSxbMSwzLCJXXnszLDJ9Il0sWzIsMywiV157MiwyfSJdLFszLDUsIldeezEsMX0iXSxbMiw1LCJXXnsyLDF9Il0sWzEsNSwiV157MywxfSJdLFszLDEsIldeezEsM30iXSxbMywzLCJXXnsxLDJ9Il0sWzQsNSwiV157MCwxfSJdLFs0LDMsIldeezAsMn0iXSxbNCwxLCJXXnswLDN9Il0sWzQsMCwiXFx2ZG90cyJdLFszLDAsIlxcdmRvdHMiXSxbMiwwLCJcXHZkb3RzIl0sWzEsMCwiXFx2ZG90cyJdLFswLDEsIlxcY2RvdHMiXSxbMCwzLCJcXGNkb3RzIl0sWzAsNSwiXFxjZG90cyJdLFsxLDIsIlxceyBXXnszLHJ9IFxcfSJdLFsyLDIsIlxceyBXXnsyLHJ9IFxcfSJdLFszLDIsIlxceyBXXnsxLHJ9IFxcfSJdLFs0LDIsIlxceyBXXnswLHJ9IFxcfSJdLFsxLDQsIlxceyBXXnszLHJ9IFxcfSJdLFsyLDQsIlxceyBXXnsyLHJ9IFxcfSJdLFszLDQsIlxceyBXXnsxLHJ9IFxcfSJdLFs0LDQsIlxceyBXXnswLHJ9IFxcfSJdLFswLDFdLFsyLDNdLFs2LDVdLFs1LDRdLFszLDhdLFsxLDddLFs3LDExXSxbOCwxMF0sWzQsOV0sWzEyLDExXSxbMTMsN10sWzE0LDFdLFsxNSwwXSxbMTYsMF0sWzE3LDJdLFsxOCw2XSxbMTksMl0sWzIsMjNdLFsyMyw2XSxbMjQsNV0sWzMsMjRdLFsyMCwzXSxbMCwxOV0sWzEsMjBdLFs3LDIxXSxbMTEsMjJdLFsyMiwxMF0sWzEwLDI2XSxbMjYsOV0sWzI1LDRdLFs4LDI1XSxbMjEsOF1d).)
 
 Note that vertically there are continua of function spaces.
 
