@@ -82,7 +82,7 @@ function mount(explorer: HTMLElement) {
     function staggerBounds() {
       // Keep both labels centered under their markers even when their text overlaps.
       const overlap =
-        !bounds.hidden &&
+        !startLabel.hidden &&
         !endLabel.hidden &&
         startLabel.getBoundingClientRect().right + 4 > endLabel.getBoundingClientRect().left;
       bounds.classList.toggle("is-staggered", overlap);
@@ -105,7 +105,8 @@ function mount(explorer: HTMLElement) {
       fill.hidden = true;
       startMark.hidden = true;
       endMark.hidden = true;
-      bounds.hidden = true;
+      startLabel.hidden = true;
+      endLabel.hidden = true;
       if (!allowed.interval) return;
 
       const { min, max, open } = allowed.interval;
@@ -125,8 +126,8 @@ function mount(explorer: HTMLElement) {
       endMark.hidden = singlePoint;
       startLabel.textContent = lower < first ? firstLabel : formatStop(min);
       endLabel.textContent = upper > last ? lastLabel : formatStop(max);
+      startLabel.hidden = false;
       endLabel.hidden = singlePoint;
-      bounds.hidden = false;
       staggerBounds();
     };
   }

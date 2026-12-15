@@ -61,8 +61,8 @@
 .sobolev-embedding__bounds {
   color: var(--sobolev-valid);
   font-weight: bold;
+  height: 2.8em;
   line-height: 1.4;
-  min-height: 1.4em;
   position: relative;
 }
 
@@ -71,10 +71,6 @@
   top: 0;
   transform: translateX(-50%);
   white-space: nowrap;
-}
-
-.sobolev-embedding__bounds.is-staggered {
-  min-height: 2.8em;
 }
 
 .sobolev-embedding__bounds.is-staggered [data-bound-end] {
