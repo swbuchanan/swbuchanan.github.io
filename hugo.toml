@@ -43,6 +43,11 @@ showReadingTime = true
 showWordCount = true
 since = "2023"
 
+# Reader comments on post pages (layouts/partials/comments.html), served by a self-hosted Isso; see README "Comments".
+# An empty endpoint switches comments off everywhere.
+[params.comments]
+endpoint = "https://comments.stevenbuchanan.net"
+
 [[menu.main]]
 identifier = "posts"
 name = "Writing"

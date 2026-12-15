@@ -1253,3 +1253,159 @@ canvas {
     padding: 0.85rem;
   }
 }
+
+/*
+ * Reader comments at the end of a post (the comments partial). The widget is
+ * Isso's own markup and stylesheet, loaded from the comments server; its
+ * colours are all custom properties, so pointing them at the theme's
+ * variables here is what makes it follow the site into dark mode.
+ */
+
+.post-comments {
+  border-top: 1px solid var(--bg2);
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+}
+
+.post-comments > h2 {
+  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+  width: fit-content;
+}
+
+/* The heading takes keyboard focus when "Show comments" is pressed and the button goes away. */
+.post-comments > h2:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
+/* The button, the status line and the noscript line take turns in this
+ * slot; it is always one button tall, so none of them moves what follows. */
+.post-comments__controls {
+  align-items: center;
+  display: flex;
+  min-height: 2.5rem;
+}
+
+.post-comments__controls[hidden] {
+  display: none;
+}
+
+.post-comments__note,
+.post-comments__status {
+  color: var(--fg3);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.post-comments__note {
+  margin-top: 1rem;
+}
+
+#isso-thread {
+  --isso-primary-text-color: var(--fg);
+  --isso-secondary-text-color: var(--fg3);
+  --isso-border: 1px solid var(--fg4);
+  --isso-box-shadow-color: transparent;
+  --isso-hover-color: var(--fg1);
+  --isso-link-hover-color: var(--blue);
+  --isso-link-text-shadow-color: transparent;
+  --isso-input-background-color: var(--bg_h);
+  --isso-input-outline-color: var(--orange);
+  --isso-button-background-color: var(--bg_s);
+  --isso-button-border: 1px solid var(--fg4);
+  --isso-button-hover-background-color: var(--bg_h);
+  --isso-button-active-background-color: var(--bg1);
+  --isso-preview-border-color: var(--bg2);
+  --isso-preview-box-shadow-color: transparent;
+  --isso-preview-background: var(--bg_s);
+  --isso-pre-color: var(--fg);
+  --isso-pre-background-color: var(--bg_s);
+  --isso-pre-border-color: var(--bg2);
+  --isso-comment-divider-color: var(--bg2);
+  --isso-page-author-suffix-color: var(--fg3);
+  --isso-target-fade-background-color: var(--bg1);
+}
+
+/* Isso's own heading repeats the section heading above it. */
+#isso-thread > h4.isso-thread-heading {
+  color: var(--fg3);
+  font-size: 1rem;
+  font-weight: 400;
+  margin-bottom: 0.75rem;
+}
+
+#isso-thread :is(textarea, input) {
+  color: var(--fg);
+  font: inherit;
+}
+
+#isso-thread .isso-text {
+  line-height: 1.6;
+}
+
+/* Isso floats its Submit, Preview and Edit buttons beside the name, email and
+ * website fields, which breaks once the buttons are the site's size. A
+ * wrapping row keeps them together at every width, in the order the
+ * keyboard reaches them. */
+#isso-thread {
+  display: flow-root;
+}
+
+#isso-thread .isso-auth-section {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+#isso-thread .isso-input-wrapper {
+  flex: 1 1 11rem;
+  margin: 0;
+}
+
+#isso-thread .isso-input-wrapper input {
+  min-height: 2.5rem;
+  width: 100%;
+}
+
+/* The buttons stay together at the end of the row, or of their own row. */
+#isso-thread .isso-post-action {
+  float: none;
+  margin: 0;
+}
+
+#isso-thread .isso-input-wrapper + .isso-post-action {
+  margin-left: auto;
+}
+
+/* Isso keeps both Preview and Edit and hides whichever does not apply; its
+ * empty wrapper would otherwise still take a gap. */
+#isso-thread .isso-postbox:not(.isso-preview-mode) .isso-post-action:has(> input[name="edit"]),
+#isso-thread .isso-preview-mode .isso-post-action:has(> input[name="preview"]) {
+  display: none;
+}
+
+/* On phones each field takes a row of its own, as in Isso's own layout. */
+@media (max-width: 37.5rem) {
+  #isso-thread .isso-input-wrapper {
+    flex-basis: 100%;
+  }
+}
+
+/* Isso's buttons are inputs styled as small grey chips; size them like the
+ * site's own buttons. */
+#isso-thread .isso-post-action > input {
+  border-radius: 0.2rem;
+  line-height: inherit;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.7rem;
+}
+
+/* Isso's stylesheet removes the outline from those buttons, which would leave
+ * keyboard users with no sign of where focus is. */
+#isso-thread :is(a, input, textarea):focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
