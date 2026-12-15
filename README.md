@@ -129,7 +129,7 @@ Each ref is built in a temporary `git worktree`, so it needs a checkout with ful
 
 - `content/` contains pages and posts.
 - `layouts/` contains the site's templates, partials, shortcodes, and render hooks.
-- `assets/` contains Hugo-pipeline assets: the Sass stylesheets, the TypeScript source of the interactive demonstrations and the comments loader, and site JavaScript.
+- `assets/` contains Hugo-pipeline assets: the Sass and CSS stylesheets, the TypeScript source of the interactive demonstrations and the comments loader, and site JavaScript.
 - `static/` contains files copied directly into the published site, including the Latin Modern web fonts, KaTeX, and the favicons.
 - `data/` contains generated data read by templates.
 - `scripts/` contains explicit helpers for updating generated source data, installing the pinned toolchain, checking links, and diffing builds.
