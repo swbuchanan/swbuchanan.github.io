@@ -1,0 +1,49 @@
+{{- /*
+  A YouTube video that loads only when the reader asks for it:
+    {{< yt id="dQw4w9WgXcQ" title="Never Gonna Give You Up" start="90" >}}
+  id and title are required; start (whole seconds) is optional.
+
+  Until it is pressed the video is a link to its YouTube page showing its
+  thumbnail (from i.ytimg.com, loaded lazily) and a play icon, so nothing
+  from YouTube's player, and none of its cookies, reaches the page.
+  assets/ts/youtube.ts swaps the link for a youtube-nocookie.com player that
+  starts playing; without JavaScript the link simply opens the video.
+  The script and the stylesheet are added once, on pages that use this
+  shortcode only.
+*/ -}}
+{{- $id := .Get "id" | default "" | string -}}
+{{- $title := .Get "title" | default "" | string -}}
+{{- $start := .Get "start" | default "" | string -}}
+{{- if not (findRE `^[A-Za-z0-9_-]{11}$` $id) }}
+  {{- errorf "yt shortcode: id %q is not a YouTube video id (the 11 characters after watch?v=): %s" $id .Position }}
+{{- end }}
+{{- if not $title }}
+  {{- errorf "yt shortcode: title is required, to name the video for screen readers: %s" .Position }}
+{{- end }}
+{{- if and $start (not (findRE `^[0-9]+$` $start)) }}
+  {{- errorf "yt shortcode: start %q must be a whole number of seconds: %s" $start .Position }}
+{{- end }}
+{{- $watch := printf "https://www.youtube.com/watch?v=%s" $id }}
+{{- with $start }}{{ $watch = printf "%s&t=%ss" $watch . }}{{ end }}
+<div class="yt">
+  <a class="yt__facade" href="{{ $watch }}" aria-label="Play video: {{ $title }}" data-yt-id="{{ $id }}" data-yt-title="{{ $title }}"{{ with $start }} data-yt-start="{{ . }}"{{ end }}>
+    {{- /* hqdefault is the largest thumbnail every video has; it is 4:3 with
+      black bands, which the stylesheet crops away to fill the 16:9 box. */}}
+    <img class="yt__thumbnail" src="https://i.ytimg.com/vi/{{ $id }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+    <svg class="yt__play" viewBox="0 0 68 48" aria-hidden="true" focusable="false">
+      <rect class="yt__play-back" width="68" height="48" rx="12"></rect>
+      <path class="yt__play-arrow" d="M27 14v20l18-10z"></path>
+    </svg>
+  </a>
+</div>
+{{- if not (.Page.Store.Get "yt-assets") }}
+  {{- .Page.Store.Set "yt-assets" true }}
+  {{- $cssOptions := dict "transpiler" "dartsass" "targetPath" "css/youtube.css" }}
+  {{- with resources.Get "sass/youtube.scss" | toCSS $cssOptions | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+  {{- end }}
+  {{- $jsOptions := dict "targetPath" "js/youtube.js" "target" "es2018" "minify" hugo.IsProduction }}
+  {{- with resources.Get "ts/youtube.ts" | js.Build $jsOptions | fingerprint }}
+    <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
+  {{- end }}
+{{- end }}

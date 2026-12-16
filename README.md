@@ -50,7 +50,7 @@ It catches structural mistakes the Hugo build happily accepts, such as a `figcap
 `npm run format` rewrites files in Prettier's style.
 Prettier is pinned in `package.json`; it skips what `.prettierignore` lists: prose under `content/`, Go templates, and files that are published or generated verbatim, such as everything under `static/`.
 
-Hugo compiles the interactive demonstrations and the comments loader from `assets/ts/`.
+Hugo compiles the interactive demonstrations, the comments loader and the YouTube player loader from `assets/ts/`.
 The TypeScript command validates them in strict mode without emitting files.
 
 ## Branches and deployment
@@ -82,6 +82,24 @@ The server, its configuration and its database live on that machine, not in this
 New comments wait for approval and nothing announces them: approve or delete them at <https://comments.stevenbuchanan.net/admin/>, whose password is kept outside this repository.
 The server answers only pages served from `https://stevenbuchanan.net`, so in a local build pressing the button ends, after ten seconds, in "Comments are unavailable at the moment."
 To try the widget locally, run Isso with `host` set to the local origin and start the site with `HUGO_PARAMS_COMMENTS_ENDPOINT=http://127.0.0.1:8080 npm run dev`.
+
+## Embedding YouTube videos
+
+Put a video in a post with the `yt` shortcode, on a line of its own:
+
+```md
+{{< yt id="dQw4w9WgXcQ" title="Never Gonna Give You Up" >}}
+{{< yt id="dQw4w9WgXcQ" title="Never Gonna Give You Up" start="90" >}}
+```
+
+- `id` is the video's id: the 11 characters after `watch?v=` in its URL, or after `youtu.be/`.
+- `title` names the video; screen readers announce it, and the player carries it once it loads.
+- `start` is optional: where to start playing, in whole seconds.
+
+The video shows as its thumbnail with a play button, and nothing from YouTube's player, and none of its cookies, loads until the reader presses it.
+Pressing it swaps in YouTube's privacy-enhanced (`youtube-nocookie.com`) player, which starts playing; a ctrl- or cmd-click, or a reader without JavaScript, opens the video on YouTube instead.
+A missing title or a malformed id or start fails the build.
+The shortcode is `layouts/shortcodes/yt.html`; it adds `assets/sass/youtube.scss` and `assets/ts/youtube.ts` only to pages that use it.
 
 ## Refreshing the Melbourne running data
 
@@ -129,7 +147,7 @@ Each ref is built in a temporary `git worktree`, so it needs a checkout with ful
 
 - `content/` contains pages and posts.
 - `layouts/` contains the site's templates, partials, shortcodes, and render hooks.
-- `assets/` contains Hugo-pipeline assets: the Sass and CSS stylesheets, the TypeScript source of the interactive demonstrations and the comments loader, and site JavaScript.
+- `assets/` contains Hugo-pipeline assets: the Sass and CSS stylesheets, the TypeScript source of the interactive demonstrations, the comments loader and the YouTube player loader, and site JavaScript.
 - `static/` contains files copied directly into the published site, including the Latin Modern web fonts, KaTeX, and the favicons.
 - `data/` contains generated data read by templates.
 - `scripts/` contains explicit helpers for updating generated source data, installing the pinned toolchain, checking links, and diffing builds.

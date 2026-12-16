@@ -1,0 +1,64 @@
+// The click-to-load YouTube video of layouts/shortcodes/yt.html.
+// Compiled on its own and linked only from pages that use the shortcode.
+
+// No @use of vars.scss: it would repeat the gruvbox colour variables, which every page already has.
+
+// The box is 16:9 before anything loads, so neither the thumbnail nor the player moves the text.
+.yt {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin-block: 1.5rem;
+  border-radius: 0.25rem; // $radius in vars.scss
+  overflow: hidden;
+  background: #000;
+}
+
+.yt__facade,
+.yt__player {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.yt__facade {
+  display: block;
+  // Inside the box, so overflow: hidden does not clip it.
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+.yt__thumbnail {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
+
+.yt__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 68px;
+  height: 48px;
+  transform: translate(-50%, -50%);
+}
+
+.yt__play-back {
+  fill: #212121;
+  fill-opacity: 0.8;
+  transition: fill 0.1s, fill-opacity 0.1s;
+}
+
+.yt__play-arrow {
+  fill: #fff;
+}
+
+.yt__facade:hover .yt__play-back,
+.yt__facade:focus-visible .yt__play-back {
+  fill: #f00;
+  fill-opacity: 1;
+}
