@@ -47,11 +47,11 @@ function fakeClick(overrides = {}) {
 test("builds a privacy-enhanced autoplay URL", () => {
   assert.equal(
     embedUrl("dQw4w9WgXcQ"),
-    "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1",
+    "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1",
   );
   assert.equal(
     embedUrl("dQw4w9WgXcQ", "90"),
-    "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&start=90",
+    "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&start=90",
   );
 });
 
@@ -63,9 +63,10 @@ test("a plain click replaces the link with a focused, titled player", () => {
   assert.equal(click.prevented, true);
   const [player] = page.children;
   assert.equal(player.tag, "iframe");
+  assert.equal(player.className, "yt__player");
   assert.equal(
     player.src,
-    "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&start=90",
+    "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&start=90",
   );
   assert.equal(player.title, "A song");
   assert.match(player.allow, /(^|; )autoplay(;|$)/);

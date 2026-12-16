@@ -15,9 +15,9 @@ export interface ClickLike {
   preventDefault(): void;
 }
 
-// The privacy-enhanced player, which sets no cookies until the video plays, told to start at once.
+// The privacy-enhanced player, told to start at once (where the browser allows it) and to play inline on iOS.
 export function embedUrl(id: string, start?: string): string {
-  const query = new URLSearchParams({ autoplay: "1" });
+  const query = new URLSearchParams({ autoplay: "1", playsinline: "1" });
   if (start) {
     query.set("start", start);
   }

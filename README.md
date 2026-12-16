@@ -97,7 +97,7 @@ Put a video in a post with the `yt` shortcode, on a line of its own:
 - `start` is optional: where to start playing, in whole seconds.
 
 The video shows as its thumbnail with a play button, and nothing from YouTube's player, and none of its cookies, loads until the reader presses it.
-Pressing it swaps in YouTube's privacy-enhanced (`youtube-nocookie.com`) player, which starts playing; a ctrl- or cmd-click, or a reader without JavaScript, opens the video on YouTube instead.
+Pressing it swaps in YouTube's privacy-enhanced (`youtube-nocookie.com`) player and starts it playing (some phone browsers wait for a second tap); a ctrl- or cmd-click, or a reader without JavaScript, opens the video on YouTube instead.
 A missing title or a malformed id or start fails the build.
 The shortcode is `layouts/shortcodes/yt.html`; it adds `assets/sass/youtube.scss` and `assets/ts/youtube.ts` only to pages that use it.
 

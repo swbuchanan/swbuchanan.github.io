@@ -25,17 +25,7 @@
 {{- end }}
 {{- $watch := printf "https://www.youtube.com/watch?v=%s" $id }}
 {{- with $start }}{{ $watch = printf "%s&t=%ss" $watch . }}{{ end }}
-<div class="yt">
-  <a class="yt__facade" href="{{ $watch }}" aria-label="Play video: {{ $title }}" data-yt-id="{{ $id }}" data-yt-title="{{ $title }}"{{ with $start }} data-yt-start="{{ . }}"{{ end }}>
-    {{- /* hqdefault is the largest thumbnail every video has; it is 4:3 with
-      black bands, which the stylesheet crops away to fill the 16:9 box. */}}
-    <img class="yt__thumbnail" src="https://i.ytimg.com/vi/{{ $id }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
-    <svg class="yt__play" viewBox="0 0 68 48" aria-hidden="true" focusable="false">
-      <rect class="yt__play-back" width="68" height="48" rx="12"></rect>
-      <path class="yt__play-arrow" d="M27 14v20l18-10z"></path>
-    </svg>
-  </a>
-</div>
+{{- /* The stylesheet comes before the first video, so the box is 16:9 from its first paint. */}}
 {{- if not (.Page.Store.Get "yt-assets") }}
   {{- .Page.Store.Set "yt-assets" true }}
   {{- $cssOptions := dict "transpiler" "dartsass" "targetPath" "css/youtube.css" }}
@@ -47,3 +37,14 @@
     <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
   {{- end }}
 {{- end }}
+<div class="yt">
+  <a class="yt__facade" href="{{ $watch }}" aria-label="Play video: {{ $title }}" data-yt-id="{{ $id }}" data-yt-title="{{ $title }}"{{ with $start }} data-yt-start="{{ . }}"{{ end }}>
+    {{- /* hqdefault is the largest thumbnail every video has; it is 4:3 with
+      black bands, which the stylesheet crops away to fill the 16:9 box. */}}
+    <img class="yt__thumbnail" src="https://i.ytimg.com/vi/{{ $id }}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+    <svg class="yt__play" width="68" height="48" viewBox="0 0 68 48" aria-hidden="true" focusable="false">
+      <rect class="yt__play-back" width="68" height="48" rx="12"></rect>
+      <path class="yt__play-arrow" d="M27 14v20l18-10z"></path>
+    </svg>
+  </a>
+</div>
