@@ -1,25 +1,25 @@
 {
-  "generated": "2026-12-09T09:00:50+00:00",
-  "runs": 37,
-  "distance_km": 331.9,
+  "generated": "2026-12-15T11:03:35+00:00",
+  "runs": 38,
+  "distance_km": 341.6,
   "suburbs_total": 446,
-  "suburbs_visited": 28,
-  "suburbs_remaining": 418,
-  "percent_visited": 6.3,
+  "suburbs_visited": 29,
+  "suburbs_remaining": 417,
+  "percent_visited": 6.5,
   "first_run": "2026-07-24",
-  "latest_run": "2026-12-09",
+  "latest_run": "2026-12-15",
   "min_points": 1,
   "visited": [
     {
       "suburb": "Southbank",
-      "runs": 33,
-      "km": 34.8,
+      "runs": 34,
+      "km": 35.0,
       "first_run": "2026-08-04"
     },
     {
       "suburb": "Melbourne",
-      "runs": 31,
-      "km": 132.0,
+      "runs": 32,
+      "km": 140.8,
       "first_run": "2026-08-04"
     },
     {
@@ -36,8 +36,8 @@
     },
     {
       "suburb": "South Melbourne",
-      "runs": 7,
-      "km": 7.0,
+      "runs": 8,
+      "km": 7.2,
       "first_run": "2026-08-13"
     },
     {
@@ -167,6 +167,12 @@
       "first_run": "2026-12-09"
     },
     {
+      "suburb": "Prahran",
+      "runs": 1,
+      "km": 0.5,
+      "first_run": "2026-12-15"
+    },
+    {
       "suburb": "Kew East",
       "runs": 1,
       "km": 0.5,
@@ -180,6 +186,19 @@
     }
   ],
   "recent_runs": [
+    {
+      "date": "2026-12-15",
+      "km": 9.7,
+      "suburbs": [
+        "Southbank",
+        "Melbourne",
+        "South Melbourne",
+        "Prahran"
+      ],
+      "new_suburbs": [
+        "Prahran"
+      ]
+    },
     {
       "date": "2026-12-09",
       "km": 9.7,
@@ -263,17 +282,6 @@
         "Docklands",
         "West Melbourne"
       ]
-    },
-    {
-      "date": "2026-11-05",
-      "km": 10.0,
-      "suburbs": [
-        "Southbank",
-        "Melbourne",
-        "South Yarra",
-        "Cremorne"
-      ],
-      "new_suburbs": []
     }
   ]
 }

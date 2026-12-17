@@ -1,0 +1,185 @@
+.sobolev-embedding {
+  --sobolev-thumb: 1.1rem;
+  --sobolev-valid: var(--green);
+  --sobolev-stripe: var(--bg3);
+  background: var(--bg);
+  border: 1px solid var(--bg3);
+  border-radius: 0.4rem;
+  line-height: 1.4;
+  overflow: visible;
+}
+
+.sobolev-embedding div {
+  margin-block: 0;
+}
+
+.sobolev-embedding__result,
+.sobolev-embedding__control {
+  padding: 0.65rem clamp(0.7rem, 3vw, 1.25rem);
+}
+
+.sobolev-embedding__result {
+  background: var(--bg_s);
+  border-radius: 0.4rem 0.4rem 0 0;
+}
+
+.sobolev-embedding__formula {
+  font-size: 1.4em;
+}
+
+.sobolev-embedding__formula sup {
+  font-size: 0.62em;
+}
+
+.sobolev-embedding__control {
+  border-top: 1px solid var(--bg3);
+}
+
+.sobolev-embedding__control label {
+  font-weight: bold;
+}
+
+.sobolev-embedding__scale,
+.sobolev-embedding__bounds {
+  font-size: 0.8em;
+  margin-inline: calc(var(--sobolev-thumb) / 2);
+}
+
+.sobolev-embedding__scale {
+  display: flex;
+  justify-content: space-between;
+}
+
+.sobolev-embedding__scale [data-scale-min] {
+  transform: translateX(-50%);
+}
+
+.sobolev-embedding__scale [data-scale-max] {
+  transform: translateX(50%);
+}
+
+.sobolev-embedding__bounds {
+  color: var(--sobolev-valid);
+  font-weight: bold;
+  height: 2.8em;
+  line-height: 1.4;
+  position: relative;
+}
+
+.sobolev-embedding__bounds span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.sobolev-embedding__bounds.is-staggered [data-bound-end] {
+  top: 1.4em;
+}
+
+.sobolev-embedding__slider {
+  display: flex;
+  position: relative;
+}
+
+.sobolev-embedding__track {
+  --sobolev-track-height: 0.5rem;
+  background: repeating-linear-gradient(135deg, var(--sobolev-stripe) 0 2px, var(--bg) 2px 4px);
+  border-radius: 1rem;
+  height: var(--sobolev-track-height);
+  /* Match the distance between the native thumb's first and last centres. */
+  inset-inline: calc(var(--sobolev-thumb) / 2);
+  pointer-events: none;
+  position: absolute;
+  top: calc(50% - var(--sobolev-track-height) / 2);
+}
+
+.sobolev-embedding__fill,
+.sobolev-embedding__endpoint {
+  background: var(--sobolev-valid);
+  position: absolute;
+}
+
+.sobolev-embedding__fill {
+  inset-block: 0;
+  inset-inline: var(--sobolev-start) calc(100% - var(--sobolev-end));
+}
+
+.sobolev-embedding [data-track-start],
+.sobolev-embedding [data-bound-start] {
+  inset-inline-start: var(--sobolev-start);
+}
+
+.sobolev-embedding [data-track-end],
+.sobolev-embedding [data-bound-end] {
+  inset-inline-start: var(--sobolev-end);
+}
+
+.sobolev-embedding__endpoint {
+  border: 2px solid var(--sobolev-valid);
+  border-radius: 50%;
+  box-sizing: border-box;
+  height: 0.65rem;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 0.65rem;
+  z-index: 1;
+}
+
+.sobolev-embedding__endpoint.is-open {
+  background: var(--bg);
+}
+
+.sobolev-embedding__slider input {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  height: 2.25rem;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  position: relative;
+  width: 100%;
+}
+
+/* Keep the focus ring inside the input box so it never overlaps the label above. */
+.sobolev-embedding__slider input:focus-visible {
+  outline-offset: -2px;
+}
+
+.sobolev-embedding__slider input::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--bg);
+  border: 2px solid var(--fg);
+  border-radius: 50%;
+  box-sizing: border-box;
+  height: var(--sobolev-thumb);
+  width: var(--sobolev-thumb);
+}
+
+.sobolev-embedding__slider input::-moz-range-thumb {
+  background: var(--bg);
+  border: 2px solid var(--fg);
+  border-radius: 50%;
+  box-sizing: border-box;
+  height: var(--sobolev-thumb);
+  width: var(--sobolev-thumb);
+}
+
+.sobolev-embedding__range {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.875em;
+  gap: 0 0.85em;
+}
+
+@media (forced-colors: active) {
+  .sobolev-embedding__track {
+    --sobolev-valid: Highlight;
+    --sobolev-stripe: CanvasText;
+    --bg: Canvas;
+    forced-color-adjust: none;
+  }
+}

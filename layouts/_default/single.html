@@ -51,6 +51,8 @@
       {{ .Content }}
     </article>
 
+    {{ partial "comments.html" . }}
+
     <button id="back-to-top" type="button">Back to top</button>
 
     {{ if eq .Section "posts" }}

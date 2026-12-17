@@ -1,0 +1,29 @@
+{{- /* Reader comments on post pages, served by a self-hosted Isso; see README "Comments". */ -}}
+{{- $comments := .Site.Params.comments | default dict -}}
+{{- if and $comments.endpoint (eq .Section "posts") (ne .Params.comments false) }}
+  <section class="post-comments" aria-labelledby="post-comments-title">
+    <h2 id="post-comments-title" tabindex="-1">Comments</h2>
+    {{- /* One slot of fixed height holds the button, the status line or the noscript line, so swapping them moves nothing. */}}
+    <div class="post-comments__controls" data-comments-controls>
+      {{- /* Hidden until the script is running, so there is never a button that does nothing. */}}
+      <button type="button" data-comments-show hidden>Show comments</button>
+      <p class="post-comments__status" role="status" data-comments-status hidden></p>
+      <noscript><p class="post-comments__status">Reading and writing comments needs JavaScript.</p></noscript>
+    </div>
+    <div
+      id="isso-thread"
+      data-isso-id="{{ .Params.comments_id | default .RelPermalink }}"
+      data-title="{{ .Title }}"
+      data-comments-endpoint="{{ strings.TrimRight "/" $comments.endpoint }}"
+    ></div>
+    <p class="post-comments__note">
+      Comments are stored on my own server, not with a third party, and nothing is loaded from it until you ask to see them.
+      A new comment appears once I have approved it.
+      Name, email and website are optional, and an email is never shown.
+    </p>
+  </section>
+  {{- $options := dict "targetPath" "js/comments.js" "target" "es2018" "minify" hugo.IsProduction }}
+  {{- with resources.Get "ts/comments.ts" | js.Build $options | fingerprint }}
+    <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
+  {{- end }}
+{{- end }}

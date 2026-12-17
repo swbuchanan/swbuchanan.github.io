@@ -50,7 +50,7 @@ It catches structural mistakes the Hugo build happily accepts, such as a `figcap
 `npm run format` rewrites files in Prettier's style.
 Prettier is pinned in `package.json`; it skips what `.prettierignore` lists: prose under `content/`, Go templates, and files that are published or generated verbatim, such as everything under `static/`.
 
-Hugo compiles the interactive demonstrations from `assets/ts/`.
+Hugo compiles the interactive demonstrations, the comments loader and the YouTube player loader from `assets/ts/`.
 The TypeScript command validates them in strict mode without emitting files.
 
 ## Branches and deployment
@@ -67,6 +67,39 @@ The Pages source is set to GitHub Actions rather than to a branch, so a committe
 
 The custom domain, `stevenbuchanan.net`, is configured in the repository's Pages settings, so there is no `CNAME` file.
 `baseURL` in `hugo.toml` must match it.
+
+## Comments
+
+Posts end with a comments section served by a self-hosted [Isso](https://isso-comments.de/) 0.14.0 at `https://comments.stevenbuchanan.net`.
+The server, its configuration and its database live on that machine, not in this repository; nothing here holds a secret.
+
+- `[params.comments] endpoint` in `hugo.toml` points the site at the server; an empty value removes the section from every page.
+- `layouts/partials/comments.html` renders the section on posts only; a post opts out with `comments: false` in its front matter.
+- A thread is keyed by the post's path; if a post's URL changes, set `comments_id` to its old path (for example `/posts/old-name/`) to keep its comments.
+- `assets/ts/comments.ts` loads Isso's script and stylesheet from the server only when the reader presses "Show comments", or straight away for a link to one comment (`#isso-N`).
+- `static/css/site.css` points Isso's colour variables at the site's theme, so the widget follows dark mode.
+
+New comments wait for approval and nothing announces them: approve or delete them at <https://comments.stevenbuchanan.net/admin/>, whose password is kept outside this repository.
+The server answers only pages served from `https://stevenbuchanan.net`, so in a local build pressing the button ends, after ten seconds, in "Comments are unavailable at the moment."
+To try the widget locally, run Isso with `host` set to the local origin and start the site with `HUGO_PARAMS_COMMENTS_ENDPOINT=http://127.0.0.1:8080 npm run dev`.
+
+## Embedding YouTube videos
+
+Put a video in a post with the `yt` shortcode, on a line of its own:
+
+```md
+{{< yt id="dQw4w9WgXcQ" title="Never Gonna Give You Up" >}}
+{{< yt id="dQw4w9WgXcQ" title="Never Gonna Give You Up" start="90" >}}
+```
+
+- `id` is the video's id: the 11 characters after `watch?v=` in its URL, or after `youtu.be/`.
+- `title` names the video; screen readers announce it, and the player carries it once it loads.
+- `start` is optional: where to start playing, in whole seconds.
+
+The video shows as its thumbnail with a play button, and nothing from YouTube's player, and none of its cookies, loads until the reader presses it.
+Pressing it swaps in YouTube's privacy-enhanced (`youtube-nocookie.com`) player and starts it playing (some phone browsers wait for a second tap); a ctrl- or cmd-click, or a reader without JavaScript, opens the video on YouTube instead.
+A missing title or a malformed id or start fails the build.
+The shortcode is `layouts/shortcodes/yt.html`; it adds `assets/sass/youtube.scss` and `assets/ts/youtube.ts` only to pages that use it.
 
 ## Refreshing the Melbourne running data
 
@@ -114,7 +147,7 @@ Each ref is built in a temporary `git worktree`, so it needs a checkout with ful
 
 - `content/` contains pages and posts.
 - `layouts/` contains the site's templates, partials, shortcodes, and render hooks.
-- `assets/` contains Hugo-pipeline assets: the Sass stylesheets, the TypeScript source of the interactive demonstrations, and site JavaScript.
+- `assets/` contains Hugo-pipeline assets: the Sass and CSS stylesheets, the TypeScript source of the interactive demonstrations, the comments loader and the YouTube player loader, and site JavaScript.
 - `static/` contains files copied directly into the published site, including the Latin Modern web fonts, KaTeX, and the favicons.
 - `data/` contains generated data read by templates.
 - `scripts/` contains explicit helpers for updating generated source data, installing the pinned toolchain, checking links, and diffing builds.
