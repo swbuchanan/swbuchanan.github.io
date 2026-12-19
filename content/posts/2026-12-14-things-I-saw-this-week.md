@@ -1,14 +1,22 @@
-+++
-title = 'How to tell if a 15-type puzzle is solvable'
-date = 2025-06-22
-draft = true
-math = true
-+++
+---
+title: 'Some interesting things I saw on the internet this week'
+date: 2026-12-14
+draft: false
+---
+
+[https://en.wikipedia.org/wiki/Formal_specification](Formal specification)
+This is just a link to a wikipedia article; I found this page from the page on TLA+.
+Mathematical/formal verification of computer systems is a topic I know basically nothing about, but it seems really interesting and is cleary becoming more important as computers get more powerful and more autonomous and agentic.
 
 
-https://www.youtube.com/watch?v=8IJxRFARm_I
+[The enshittification index.](https://enshittification.peng.ly/)
+Shows a record of how big tech products get worse.
+This term coincidentally also comes from Cory Doctorow.
 
-Cory Doctorow on the Hugging Face attack.
+{{< yt id="8IJxRFARm_I" title="Cory Doctorow on the Hugging Face attack" >}}
+
+[Cory Doctorow on the Hugging Face attack.](https://www.youtube.com/watch?v=8IJxRFARm_I)
+
 This is from 3 weeks ago, and the incident it's discussing is even less recent, but I am interested generally in the AI "short-sellers"; there's a lot of hype at the moment and I think the urge to deflate the bubble a bit before it bursts is healthy.
 I'm not extremely attached to the idea that AI is a bubble (whatever that even means) but Cory's take seems quite level-headed, as well as bringing up some simple facts that I wasn't aware of.
 
@@ -25,6 +33,7 @@ Anyway obviously much more that could be said here; Doctorow's argument is that 
 I have to admit I find this fairly convincing, but it also seems there are a lot of other ways to get "intelligence" out of the LLMS. Harnesses and loops and so on.
 
 
+{{< yt id="8WGyKSThjz0" title="Oxford lecture on mathematical models of financial derivatives" >}}
 https://www.youtube.com/watch?v=8WGyKSThjz0
 
 There is an Oxford lecture series coming out now on mathematical models of financial derivatives.
@@ -32,11 +41,11 @@ This is exactly the material I would like to learn to get into quantitative fina
 
 
 
+{{< yt id ="z8LU6oyhloM" title="A mathematician calls for condemnation of the behavior of Alpöge and Anthropic regarding the release of mathematical proofs of certain results" >}}
 https://www.youtube.com/watch?v=z8LU6oyhloM
 
 The speaker (Alvaro Lozano-Robledo) argues that the mathematical community should condemn the "anti-scientific" behavior of Levent Alpöge and Anthropic.
-I think I generally agree with what he's saying, but
-Primarily his complaints have to do with the way that Alpöge is releasing results: without due respect for the mathematical problems, theories, and community, and especially by releasing obfuscated Lean code.
+I generally agree with what he's saying, but primarily his complaints have to do with the way that Alpöge is releasing results: without due respect for the mathematical problems, theories, and community, and especially by releasing obfuscated Lean code.
 I agree that the frontier AI labs are not exactly working for the good of humanity here, and Alpöge is not a mathematician that I admire, but it seems to me that the main problems for the mathematical community are not to do with professionalism or what have you, but simply the existence and availability of models that can do this kind of thing.
 In particular, it is not an issue that is going to be solved by shaming people who are behaving badly (although that doesn't meet we ought not to call ought bad behavior).
 
