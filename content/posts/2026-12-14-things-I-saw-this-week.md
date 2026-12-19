@@ -4,6 +4,10 @@ date: 2026-12-14
 draft: false
 ---
 
+Like many people, I spend a lot of time on the internet, keeping up with current events and following rabbit holes based on my interests.
+I may start to keep a small record of some of the interesting things that I come across.
+Here's the first instance.
+
 [https://en.wikipedia.org/wiki/Formal_specification](Formal specification)
 This is just a link to a wikipedia article; I found this page from the page on TLA+.
 Mathematical/formal verification of computer systems is a topic I know basically nothing about, but it seems really interesting and is cleary becoming more important as computers get more powerful and more autonomous and agentic.
