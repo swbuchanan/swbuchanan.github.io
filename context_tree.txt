@@ -1,0 +1,651 @@
+.
+├── archetypes
+│   └── default.md
+├── assets
+│   ├── dice_skewed.svg
+│   ├── dice_uniform.svg
+│   ├── drawing.svg
+│   ├── graphs.svg
+│   ├── js
+│   │   ├── canvas-controller.js
+│   │   ├── color.js
+│   │   ├── conductor.js
+│   │   ├── controller.js
+│   │   ├── controller-util.js
+│   │   ├── draw-controller.js
+│   │   ├── main.js
+│   │   └── script.js
+│   └── ts
+│       ├── canvas.ts
+│       ├── convex_secant.ts
+│       ├── fifteen.ts
+│       ├── networkflow.ts
+│       ├── penney.ts
+│       ├── random_sample_game.ts
+│       └── traffic_simulation.ts
+├── content
+│   ├── cool-stuff
+│   │   └── index.md
+│   ├── _index.md
+│   ├── pdfs
+│   │   ├── amsi_winter_school_2026_gradient_flows_notes.pdf
+│   │   ├── computations.pdf
+│   │   └── Resume.pdf
+│   └── posts
+│       ├── 2023-01-03-my-research-part-1.md
+│       ├── 2023-01-08-my-research-part-2.md
+│       ├── 2023-01-15-my-research-part-3.md
+│       ├── ancient-solutions.md
+│       ├── another-post.md
+│       ├── an_unintuitive_fact_about_drawing_with_replacement.md
+│       ├── fifteen-puzzle.md
+│       ├── graph-cycle-detection
+│       │   ├── graph-example.png
+│       │   ├── index.md
+│       │   └── labeled-graph.png
+│       ├── implied_stock_distributions.md
+│       ├── _index.md
+│       ├── interactive_flows.md
+│       ├── jensen-edited.md
+│       ├── jensens-inequality-applications.md
+│       ├── kelly-criterion-backgammon.md
+│       ├── mathematical-tetris-questions.md
+│       ├── random-sample-game.md
+│       ├── running-canberra.md
+│       ├── traffic_simulation.md
+│       └── weierstrass-approximation.md
+├── error
+├── hugo.toml
+├── layouts
+│   ├── _default
+│   │   ├── baseof.html
+│   │   ├── list.html
+│   │   ├── rss.xml
+│   │   └── single.html
+│   ├── index.html
+│   ├── partials
+│   │   ├── footer.html
+│   │   ├── header.html
+│   │   └── math.html
+│   └── shortcodes
+│       ├── convex_secant.html
+│       ├── email.html
+│       ├── fifteen.html
+│       ├── main.html
+│       ├── networkflow.html
+│       ├── penney.html
+│       ├── random_game_1.html
+│       ├── thing.html
+│       └── traffic_simulation.html
+├── package.json
+├── package-lock.json
+├── public
+│   ├── all_routes.html
+│   ├── cool-stuff
+│   │   └── index.html
+│   ├── css
+│   │   ├── common.min.bbdc90f94787080590c1ac3e8140a42bb2cc925ecdeb51df3c3939a12cebaa81.css
+│   │   ├── content.min.2c5930fab85e701669a95ff587419b4e716ead9c34247fb33190f80920c46969.css
+│   │   ├── list.min.1813cdf8ab96b96b3823b736297fe766b43e660921f2e410f7063161c8686e16.css
+│   │   ├── list.min.b0bdada9b7e0b79beeb8e05a187509c071d24c503ea0de6508fd97d7bc114fe3.css
+│   │   ├── single.min.be779f459ad7e3aaf8afd0f80c6a61ca6c50993f5f18512532100ac6d93f0fa9.css
+│   │   └── site.css
+│   ├── fonts
+│   │   ├── GUST e-foundry License.txt
+│   │   ├── KaTeX_AMS-Regular.ttf
+│   │   ├── KaTeX_AMS-Regular.woff
+│   │   ├── KaTeX_AMS-Regular.woff2
+│   │   ├── KaTeX_Caligraphic-Bold.ttf
+│   │   ├── KaTeX_Caligraphic-Bold.woff
+│   │   ├── KaTeX_Caligraphic-Bold.woff2
+│   │   ├── KaTeX_Caligraphic-Regular.ttf
+│   │   ├── KaTeX_Caligraphic-Regular.woff
+│   │   ├── KaTeX_Caligraphic-Regular.woff2
+│   │   ├── KaTeX_Fraktur-Bold.ttf
+│   │   ├── KaTeX_Fraktur-Bold.woff
+│   │   ├── KaTeX_Fraktur-Bold.woff2
+│   │   ├── KaTeX_Fraktur-Regular.ttf
+│   │   ├── KaTeX_Fraktur-Regular.woff
+│   │   ├── KaTeX_Fraktur-Regular.woff2
+│   │   ├── KaTeX_Main-BoldItalic.ttf
+│   │   ├── KaTeX_Main-BoldItalic.woff
+│   │   ├── KaTeX_Main-BoldItalic.woff2
+│   │   ├── KaTeX_Main-Bold.ttf
+│   │   ├── KaTeX_Main-Bold.woff
+│   │   ├── KaTeX_Main-Bold.woff2
+│   │   ├── KaTeX_Main-Italic.ttf
+│   │   ├── KaTeX_Main-Italic.woff
+│   │   ├── KaTeX_Main-Italic.woff2
+│   │   ├── KaTeX_Main-Regular.ttf
+│   │   ├── KaTeX_Main-Regular.woff
+│   │   ├── KaTeX_Main-Regular.woff2
+│   │   ├── KaTeX_Math-BoldItalic.ttf
+│   │   ├── KaTeX_Math-BoldItalic.woff
+│   │   ├── KaTeX_Math-BoldItalic.woff2
+│   │   ├── KaTeX_Math-Italic.ttf
+│   │   ├── KaTeX_Math-Italic.woff
+│   │   ├── KaTeX_Math-Italic.woff2
+│   │   ├── KaTeX_SansSerif-Bold.ttf
+│   │   ├── KaTeX_SansSerif-Bold.woff
+│   │   ├── KaTeX_SansSerif-Bold.woff2
+│   │   ├── KaTeX_SansSerif-Italic.ttf
+│   │   ├── KaTeX_SansSerif-Italic.woff
+│   │   ├── KaTeX_SansSerif-Italic.woff2
+│   │   ├── KaTeX_SansSerif-Regular.ttf
+│   │   ├── KaTeX_SansSerif-Regular.woff
+│   │   ├── KaTeX_SansSerif-Regular.woff2
+│   │   ├── KaTeX_Script-Regular.ttf
+│   │   ├── KaTeX_Script-Regular.woff
+│   │   ├── KaTeX_Script-Regular.woff2
+│   │   ├── KaTeX_Size1-Regular.ttf
+│   │   ├── KaTeX_Size1-Regular.woff
+│   │   ├── KaTeX_Size1-Regular.woff2
+│   │   ├── KaTeX_Size2-Regular.ttf
+│   │   ├── KaTeX_Size2-Regular.woff
+│   │   ├── KaTeX_Size2-Regular.woff2
+│   │   ├── KaTeX_Size3-Regular.ttf
+│   │   ├── KaTeX_Size3-Regular.woff
+│   │   ├── KaTeX_Size3-Regular.woff2
+│   │   ├── KaTeX_Size4-Regular.ttf
+│   │   ├── KaTeX_Size4-Regular.woff
+│   │   ├── KaTeX_Size4-Regular.woff2
+│   │   ├── KaTeX_Typewriter-Regular.ttf
+│   │   ├── KaTeX_Typewriter-Regular.woff
+│   │   ├── KaTeX_Typewriter-Regular.woff2
+│   │   ├── lmmono-boldoblique.woff
+│   │   ├── lmmono-bold.woff
+│   │   ├── lmmono-italic.woff
+│   │   ├── lmmono-normal.woff
+│   │   ├── lmroman-bolditalic.woff
+│   │   ├── lmroman-bold.woff
+│   │   ├── lmroman-italic.woff
+│   │   └── lmroman-normal.woff
+│   ├── images
+│   │   ├── android-chrome-192x192.png
+│   │   ├── android-chrome-512x512.png
+│   │   ├── apple-touch-icon.png
+│   │   ├── favicon-16x16.png
+│   │   ├── favicon-32x32.png
+│   │   ├── favicon.ico
+│   │   └── puzzle.svg
+│   ├── index.html
+│   ├── index.xml
+│   ├── js
+│   │   ├── canvas.d4bfc717744c1dd3a61ac85e95fb5de009b6d235422c7aa15bcdb9fae39d0a60.js
+│   │   ├── canvas.fb009fcd091fd90c49bf9be9f68ce840848cee812dd5751bcdeb077c74f6df91.js
+│   │   ├── convex_secant.0f8310dd2eb1750ced63b26db43d310d590b0d75fe306fb54543c4e5d950c21a.js
+│   │   ├── convex_secant.6940289a74ca7c436e7ccd5dc99a928451feedd5cefae583068c44b4d3aa4611.js
+│   │   ├── convex_secant.924f29e1c0ad0b34c2f4a3fd50e8f86bc97fb84169f11313c9f00df5a9f525a0.js
+│   │   ├── convex_secant.a5643f01b55158613fc8fee9793be547ee74bfba8806b51d65a4a321a3b58108.js
+│   │   ├── fifteen.494cd684fcad90b80cc3e7d46c945da9e131859348d127d8d15b6edfb4804682.js
+│   │   ├── networkflow.256998e916cea5555321d1cf4d92f6b1264cd6c4c389d2bd7109bf87ee52ba5c.js
+│   │   ├── networkflow.be4a0d6e5255b57a54fc375fecd782809b168d23b2b5843b278c0371758a8f11.js
+│   │   ├── penney.ad9e36fc905d87715d427dd127f0515b95abf7a8285e8b591d51ccd602a5a849.js
+│   │   ├── random_sample_game.1b001a04e1ec929805eee500cbe7b8a12cccc4492dcfeddb17ed45e195316855.js
+│   │   ├── random_sample_game.878a21ddf0bdbd07205e139f6a2df0432da8e8e4d2a6dc3e5b4d5d5c00da002a.js
+│   │   ├── script.js
+│   │   ├── site.7cc049d29662a418dbbf51fed340090a4d29fdf7ce56f52255b6f56ade297753.js
+│   │   ├── site.e43b2b3a4ec80138c2fc6665c9e6a4818e3a773aad24d5e6e634331b78177d42.js
+│   │   ├── traffic_simulation.c4cacbc662d0452fb7f560918628297b7d5aadec7674625c765c9553a2a28a58.js
+│   │   └── traffic_simulation.f86ce34f38cc6e8ccf1f59dfd3135fbccf50e6e9ba16b1afcf7bb90ee9f60555.js
+│   ├── katex
+│   │   ├── contrib
+│   │   │   ├── auto-render.js
+│   │   │   ├── auto-render.min.js
+│   │   │   ├── auto-render.mjs
+│   │   │   ├── copy-tex.js
+│   │   │   ├── copy-tex.min.js
+│   │   │   ├── copy-tex.mjs
+│   │   │   ├── mathtex-script-type.js
+│   │   │   ├── mathtex-script-type.min.js
+│   │   │   ├── mathtex-script-type.mjs
+│   │   │   ├── mhchem.js
+│   │   │   ├── mhchem.min.js
+│   │   │   ├── mhchem.mjs
+│   │   │   ├── render-a11y-string.js
+│   │   │   ├── render-a11y-string.min.js
+│   │   │   └── render-a11y-string.mjs
+│   │   ├── fonts
+│   │   │   ├── KaTeX_AMS-Regular.ttf
+│   │   │   ├── KaTeX_AMS-Regular.woff
+│   │   │   ├── KaTeX_AMS-Regular.woff2
+│   │   │   ├── KaTeX_Caligraphic-Bold.ttf
+│   │   │   ├── KaTeX_Caligraphic-Bold.woff
+│   │   │   ├── KaTeX_Caligraphic-Bold.woff2
+│   │   │   ├── KaTeX_Caligraphic-Regular.ttf
+│   │   │   ├── KaTeX_Caligraphic-Regular.woff
+│   │   │   ├── KaTeX_Caligraphic-Regular.woff2
+│   │   │   ├── KaTeX_Fraktur-Bold.ttf
+│   │   │   ├── KaTeX_Fraktur-Bold.woff
+│   │   │   ├── KaTeX_Fraktur-Bold.woff2
+│   │   │   ├── KaTeX_Fraktur-Regular.ttf
+│   │   │   ├── KaTeX_Fraktur-Regular.woff
+│   │   │   ├── KaTeX_Fraktur-Regular.woff2
+│   │   │   ├── KaTeX_Main-BoldItalic.ttf
+│   │   │   ├── KaTeX_Main-BoldItalic.woff
+│   │   │   ├── KaTeX_Main-BoldItalic.woff2
+│   │   │   ├── KaTeX_Main-Bold.ttf
+│   │   │   ├── KaTeX_Main-Bold.woff
+│   │   │   ├── KaTeX_Main-Bold.woff2
+│   │   │   ├── KaTeX_Main-Italic.ttf
+│   │   │   ├── KaTeX_Main-Italic.woff
+│   │   │   ├── KaTeX_Main-Italic.woff2
+│   │   │   ├── KaTeX_Main-Regular.ttf
+│   │   │   ├── KaTeX_Main-Regular.woff
+│   │   │   ├── KaTeX_Main-Regular.woff2
+│   │   │   ├── KaTeX_Math-BoldItalic.ttf
+│   │   │   ├── KaTeX_Math-BoldItalic.woff
+│   │   │   ├── KaTeX_Math-BoldItalic.woff2
+│   │   │   ├── KaTeX_Math-Italic.ttf
+│   │   │   ├── KaTeX_Math-Italic.woff
+│   │   │   ├── KaTeX_Math-Italic.woff2
+│   │   │   ├── KaTeX_SansSerif-Bold.ttf
+│   │   │   ├── KaTeX_SansSerif-Bold.woff
+│   │   │   ├── KaTeX_SansSerif-Bold.woff2
+│   │   │   ├── KaTeX_SansSerif-Italic.ttf
+│   │   │   ├── KaTeX_SansSerif-Italic.woff
+│   │   │   ├── KaTeX_SansSerif-Italic.woff2
+│   │   │   ├── KaTeX_SansSerif-Regular.ttf
+│   │   │   ├── KaTeX_SansSerif-Regular.woff
+│   │   │   ├── KaTeX_SansSerif-Regular.woff2
+│   │   │   ├── KaTeX_Script-Regular.ttf
+│   │   │   ├── KaTeX_Script-Regular.woff
+│   │   │   ├── KaTeX_Script-Regular.woff2
+│   │   │   ├── KaTeX_Size1-Regular.ttf
+│   │   │   ├── KaTeX_Size1-Regular.woff
+│   │   │   ├── KaTeX_Size1-Regular.woff2
+│   │   │   ├── KaTeX_Size2-Regular.ttf
+│   │   │   ├── KaTeX_Size2-Regular.woff
+│   │   │   ├── KaTeX_Size2-Regular.woff2
+│   │   │   ├── KaTeX_Size3-Regular.ttf
+│   │   │   ├── KaTeX_Size3-Regular.woff
+│   │   │   ├── KaTeX_Size3-Regular.woff2
+│   │   │   ├── KaTeX_Size4-Regular.ttf
+│   │   │   ├── KaTeX_Size4-Regular.woff
+│   │   │   ├── KaTeX_Size4-Regular.woff2
+│   │   │   ├── KaTeX_Typewriter-Regular.ttf
+│   │   │   ├── KaTeX_Typewriter-Regular.woff
+│   │   │   └── KaTeX_Typewriter-Regular.woff2
+│   │   ├── katex.css
+│   │   ├── katex.js
+│   │   ├── katex.min.css
+│   │   ├── katex.min.js
+│   │   ├── katex.mjs
+│   │   └── README.md
+│   ├── my_research_part_1_graphic1.png
+│   ├── my_research_part_1_graphic2.png
+│   ├── my_research_part_1_graphic3.png
+│   ├── my_research_part_1_graphic4.png
+│   ├── my_research_part_1_graphic5.png
+│   ├── my_research_part_1_graphic6.png
+│   ├── my_research_part_1_graphic7.png
+│   ├── pdfs
+│   │   ├── amsi_winter_school_2026_gradient_flows_notes.pdf
+│   │   ├── computations.pdf
+│   │   └── Resume.pdf
+│   ├── posts
+│   │   ├── 2023-01-03-my-research-part-1
+│   │   │   └── index.html
+│   │   ├── 2023-01-08-my-research-part-2
+│   │   │   └── index.html
+│   │   ├── 2023-01-15-my-research-part-3
+│   │   │   └── index.html
+│   │   ├── ancient-solutions
+│   │   │   └── index.html
+│   │   ├── another-post
+│   │   │   └── index.html
+│   │   ├── an_unintuitive_fact_about_drawing_with_replacement
+│   │   │   └── index.html
+│   │   ├── fifteen-puzzle
+│   │   │   └── index.html
+│   │   ├── graph-cycle-detection
+│   │   │   ├── graph-example.png
+│   │   │   ├── index.html
+│   │   │   └── labeled-graph.png
+│   │   ├── implied_stock_distributions
+│   │   │   └── index.html
+│   │   ├── index.html
+│   │   ├── index.xml
+│   │   ├── interactive_flows
+│   │   │   └── index.html
+│   │   ├── jensen-edited
+│   │   │   └── index.html
+│   │   ├── jensens-inequality-applications
+│   │   │   └── index.html
+│   │   ├── kelly-criterion-backgammon
+│   │   │   └── index.html
+│   │   ├── mathematical-tetris-questions
+│   │   │   └── index.html
+│   │   ├── random-sample-game
+│   │   │   └── index.html
+│   │   ├── running-canberra
+│   │   │   └── index.html
+│   │   ├── traffic_simulation
+│   │   │   └── index.html
+│   │   └── weierstrass-approximation
+│   │       └── index.html
+│   ├── robots.txt
+│   ├── sitemap.xml
+│   └── workspace.html
+├── README.md
+├── resources
+│   └── _gen
+│       ├── assets
+│       │   └── sass
+│       │       └── layouts
+│       │           ├── common.scss_c06afbafe70d2be7409d11b8f754c349.content
+│       │           ├── common.scssc06afbafe70d2be7409d11b8f754c349.content
+│       │           ├── common.scss_c06afbafe70d2be7409d11b8f754c349.json
+│       │           ├── common.scssc06afbafe70d2be7409d11b8f754c349.json
+│       │           ├── content.scss_4737f78ab2815714272f24ebc50fe37b.content
+│       │           ├── content.scss4737f78ab2815714272f24ebc50fe37b.content
+│       │           ├── content.scss_4737f78ab2815714272f24ebc50fe37b.json
+│       │           ├── content.scss4737f78ab2815714272f24ebc50fe37b.json
+│       │           ├── list.scss_4298b0fe498fcaaefded11875f80bfd0.content
+│       │           ├── list.scss4298b0fe498fcaaefded11875f80bfd0.content
+│       │           ├── list.scss_4298b0fe498fcaaefded11875f80bfd0.json
+│       │           ├── list.scss4298b0fe498fcaaefded11875f80bfd0.json
+│       │           ├── single.scss_cbf80cad4ac9fb7030ff67afdcaa0486.content
+│       │           ├── single.scsscbf80cad4ac9fb7030ff67afdcaa0486.content
+│       │           ├── single.scss_cbf80cad4ac9fb7030ff67afdcaa0486.json
+│       │           └── single.scsscbf80cad4ac9fb7030ff67afdcaa0486.json
+│       └── images
+├── scripts
+│   ├── check-internal-links.mjs
+│   ├── update-computations.sh
+│   └── update-runs.sh
+├── serve
+│   ├── cool-stuff
+│   ├── css
+│   ├── fonts
+│   ├── images
+│   ├── js
+│   ├── katex
+│   │   ├── contrib
+│   │   └── fonts
+│   ├── pdfs
+│   └── posts
+│       ├── 2023-01-03-my-research-part-1
+│       ├── 2023-01-08-my-research-part-2
+│       ├── 2023-01-15-my-research-part-3
+│       ├── ancient-solutions
+│       ├── an_unintuitive_fact_about_drawing_with_replacement
+│       ├── graph-cycle-detection
+│       ├── implied_stock_distributions
+│       ├── interactive_flows
+│       ├── random-sample-game
+│       ├── running-canberra
+│       ├── traffic_simulation
+│       └── weierstrass-approximation
+├── server
+│   ├── cool-stuff
+│   ├── css
+│   ├── fonts
+│   ├── images
+│   ├── js
+│   ├── katex
+│   │   ├── contrib
+│   │   └── fonts
+│   ├── pdfs
+│   └── posts
+│       ├── 2023-01-03-my-research-part-1
+│       ├── 2023-01-08-my-research-part-2
+│       ├── 2023-01-15-my-research-part-3
+│       ├── ancient-solutions
+│       ├── an_unintuitive_fact_about_drawing_with_replacement
+│       ├── graph-cycle-detection
+│       ├── implied_stock_distributions
+│       ├── interactive_flows
+│       ├── random-sample-game
+│       ├── running-canberra
+│       ├── traffic_simulation
+│       └── weierstrass-approximation
+├── static
+│   ├── all_routes.html
+│   ├── css
+│   │   └── site.css
+│   ├── images
+│   │   └── puzzle.svg
+│   ├── my_research_part_1_graphic1.png
+│   ├── my_research_part_1_graphic2.png
+│   ├── my_research_part_1_graphic3.png
+│   ├── my_research_part_1_graphic4.png
+│   ├── my_research_part_1_graphic5.png
+│   ├── my_research_part_1_graphic6.png
+│   ├── my_research_part_1_graphic7.png
+│   └── workspace.html
+├── themes
+│   └── hugo-texify3s
+│       ├── archetypes
+│       │   └── default.md
+│       ├── assets
+│       │   ├── qmark.svg
+│       │   └── sass
+│       │       ├── fonts.scss
+│       │       ├── gruvbox.scss
+│       │       ├── layouts
+│       │       │   ├── common.scss
+│       │       │   ├── content.scss
+│       │       │   ├── index.scss
+│       │       │   ├── list.scss
+│       │       │   ├── sharingbuttons.scss
+│       │       │   └── single.scss
+│       │       ├── syntax.scss
+│       │       └── vars.scss
+│       ├── config
+│       │   ├── _default
+│       │   │   ├── hugo.toml
+│       │   │   └── params.toml
+│       │   └── production
+│       │       └── hugo.toml
+│       ├── config.toml
+│       ├── exampleSite
+│       │   ├── content
+│       │   │   ├── _index.md
+│       │   │   └── posts
+│       │   │       ├── emoji-support.md
+│       │   │       ├── markdown-syntax.md
+│       │   │       ├── math-typesetting.md
+│       │   │       ├── mermaid-diagrams.md
+│       │   │       ├── placeholder-text.md
+│       │   │       └── rich-content.md
+│       │   └── hugo.toml
+│       ├── go.mod
+│       ├── images
+│       │   ├── screenshot.png
+│       │   └── tn.png
+│       ├── layouts
+│       │   ├── categories
+│       │   │   └── terms.html
+│       │   ├── _default
+│       │   │   ├── baseof.html
+│       │   │   ├── list.html
+│       │   │   ├── _markup
+│       │   │   │   └── render-codeblock-mermaid.html
+│       │   │   ├── rss.xml
+│       │   │   └── single.html
+│       │   ├── index.html
+│       │   ├── partials
+│       │   │   ├── footer.html
+│       │   │   ├── header.html
+│       │   │   ├── math.html
+│       │   │   └── sharingbuttons.html
+│       │   ├── robots.txt
+│       │   └── tags
+│       │       └── terms.html
+│       ├── LICENSE
+│       ├── netlify.toml
+│       ├── package.json
+│       ├── package-lock.json
+│       ├── postcss.config.js
+│       ├── qmark.svg
+│       ├── README.md
+│       ├── static
+│       │   ├── fonts
+│       │   │   ├── GUST e-foundry License.txt
+│       │   │   ├── KaTeX_AMS-Regular.ttf
+│       │   │   ├── KaTeX_AMS-Regular.woff
+│       │   │   ├── KaTeX_AMS-Regular.woff2
+│       │   │   ├── KaTeX_Caligraphic-Bold.ttf
+│       │   │   ├── KaTeX_Caligraphic-Bold.woff
+│       │   │   ├── KaTeX_Caligraphic-Bold.woff2
+│       │   │   ├── KaTeX_Caligraphic-Regular.ttf
+│       │   │   ├── KaTeX_Caligraphic-Regular.woff
+│       │   │   ├── KaTeX_Caligraphic-Regular.woff2
+│       │   │   ├── KaTeX_Fraktur-Bold.ttf
+│       │   │   ├── KaTeX_Fraktur-Bold.woff
+│       │   │   ├── KaTeX_Fraktur-Bold.woff2
+│       │   │   ├── KaTeX_Fraktur-Regular.ttf
+│       │   │   ├── KaTeX_Fraktur-Regular.woff
+│       │   │   ├── KaTeX_Fraktur-Regular.woff2
+│       │   │   ├── KaTeX_Main-BoldItalic.ttf
+│       │   │   ├── KaTeX_Main-BoldItalic.woff
+│       │   │   ├── KaTeX_Main-BoldItalic.woff2
+│       │   │   ├── KaTeX_Main-Bold.ttf
+│       │   │   ├── KaTeX_Main-Bold.woff
+│       │   │   ├── KaTeX_Main-Bold.woff2
+│       │   │   ├── KaTeX_Main-Italic.ttf
+│       │   │   ├── KaTeX_Main-Italic.woff
+│       │   │   ├── KaTeX_Main-Italic.woff2
+│       │   │   ├── KaTeX_Main-Regular.ttf
+│       │   │   ├── KaTeX_Main-Regular.woff
+│       │   │   ├── KaTeX_Main-Regular.woff2
+│       │   │   ├── KaTeX_Math-BoldItalic.ttf
+│       │   │   ├── KaTeX_Math-BoldItalic.woff
+│       │   │   ├── KaTeX_Math-BoldItalic.woff2
+│       │   │   ├── KaTeX_Math-Italic.ttf
+│       │   │   ├── KaTeX_Math-Italic.woff
+│       │   │   ├── KaTeX_Math-Italic.woff2
+│       │   │   ├── KaTeX_SansSerif-Bold.ttf
+│       │   │   ├── KaTeX_SansSerif-Bold.woff
+│       │   │   ├── KaTeX_SansSerif-Bold.woff2
+│       │   │   ├── KaTeX_SansSerif-Italic.ttf
+│       │   │   ├── KaTeX_SansSerif-Italic.woff
+│       │   │   ├── KaTeX_SansSerif-Italic.woff2
+│       │   │   ├── KaTeX_SansSerif-Regular.ttf
+│       │   │   ├── KaTeX_SansSerif-Regular.woff
+│       │   │   ├── KaTeX_SansSerif-Regular.woff2
+│       │   │   ├── KaTeX_Script-Regular.ttf
+│       │   │   ├── KaTeX_Script-Regular.woff
+│       │   │   ├── KaTeX_Script-Regular.woff2
+│       │   │   ├── KaTeX_Size1-Regular.ttf
+│       │   │   ├── KaTeX_Size1-Regular.woff
+│       │   │   ├── KaTeX_Size1-Regular.woff2
+│       │   │   ├── KaTeX_Size2-Regular.ttf
+│       │   │   ├── KaTeX_Size2-Regular.woff
+│       │   │   ├── KaTeX_Size2-Regular.woff2
+│       │   │   ├── KaTeX_Size3-Regular.ttf
+│       │   │   ├── KaTeX_Size3-Regular.woff
+│       │   │   ├── KaTeX_Size3-Regular.woff2
+│       │   │   ├── KaTeX_Size4-Regular.ttf
+│       │   │   ├── KaTeX_Size4-Regular.woff
+│       │   │   ├── KaTeX_Size4-Regular.woff2
+│       │   │   ├── KaTeX_Typewriter-Regular.ttf
+│       │   │   ├── KaTeX_Typewriter-Regular.woff
+│       │   │   ├── KaTeX_Typewriter-Regular.woff2
+│       │   │   ├── lmmono-boldoblique.woff
+│       │   │   ├── lmmono-bold.woff
+│       │   │   ├── lmmono-italic.woff
+│       │   │   ├── lmmono-normal.woff
+│       │   │   ├── lmroman-bolditalic.woff
+│       │   │   ├── lmroman-bold.woff
+│       │   │   ├── lmroman-italic.woff
+│       │   │   └── lmroman-normal.woff
+│       │   ├── images
+│       │   │   ├── android-chrome-192x192.png
+│       │   │   ├── android-chrome-512x512.png
+│       │   │   ├── apple-touch-icon.png
+│       │   │   ├── favicon-16x16.png
+│       │   │   ├── favicon-32x32.png
+│       │   │   └── favicon.ico
+│       │   ├── js
+│       │   │   └── script.js
+│       │   └── katex
+│       │       ├── contrib
+│       │       │   ├── auto-render.js
+│       │       │   ├── auto-render.min.js
+│       │       │   ├── auto-render.mjs
+│       │       │   ├── copy-tex.js
+│       │       │   ├── copy-tex.min.js
+│       │       │   ├── copy-tex.mjs
+│       │       │   ├── mathtex-script-type.js
+│       │       │   ├── mathtex-script-type.min.js
+│       │       │   ├── mathtex-script-type.mjs
+│       │       │   ├── mhchem.js
+│       │       │   ├── mhchem.min.js
+│       │       │   ├── mhchem.mjs
+│       │       │   ├── render-a11y-string.js
+│       │       │   ├── render-a11y-string.min.js
+│       │       │   └── render-a11y-string.mjs
+│       │       ├── fonts
+│       │       │   ├── KaTeX_AMS-Regular.ttf
+│       │       │   ├── KaTeX_AMS-Regular.woff
+│       │       │   ├── KaTeX_AMS-Regular.woff2
+│       │       │   ├── KaTeX_Caligraphic-Bold.ttf
+│       │       │   ├── KaTeX_Caligraphic-Bold.woff
+│       │       │   ├── KaTeX_Caligraphic-Bold.woff2
+│       │       │   ├── KaTeX_Caligraphic-Regular.ttf
+│       │       │   ├── KaTeX_Caligraphic-Regular.woff
+│       │       │   ├── KaTeX_Caligraphic-Regular.woff2
+│       │       │   ├── KaTeX_Fraktur-Bold.ttf
+│       │       │   ├── KaTeX_Fraktur-Bold.woff
+│       │       │   ├── KaTeX_Fraktur-Bold.woff2
+│       │       │   ├── KaTeX_Fraktur-Regular.ttf
+│       │       │   ├── KaTeX_Fraktur-Regular.woff
+│       │       │   ├── KaTeX_Fraktur-Regular.woff2
+│       │       │   ├── KaTeX_Main-BoldItalic.ttf
+│       │       │   ├── KaTeX_Main-BoldItalic.woff
+│       │       │   ├── KaTeX_Main-BoldItalic.woff2
+│       │       │   ├── KaTeX_Main-Bold.ttf
+│       │       │   ├── KaTeX_Main-Bold.woff
+│       │       │   ├── KaTeX_Main-Bold.woff2
+│       │       │   ├── KaTeX_Main-Italic.ttf
+│       │       │   ├── KaTeX_Main-Italic.woff
+│       │       │   ├── KaTeX_Main-Italic.woff2
+│       │       │   ├── KaTeX_Main-Regular.ttf
+│       │       │   ├── KaTeX_Main-Regular.woff
+│       │       │   ├── KaTeX_Main-Regular.woff2
+│       │       │   ├── KaTeX_Math-BoldItalic.ttf
+│       │       │   ├── KaTeX_Math-BoldItalic.woff
+│       │       │   ├── KaTeX_Math-BoldItalic.woff2
+│       │       │   ├── KaTeX_Math-Italic.ttf
+│       │       │   ├── KaTeX_Math-Italic.woff
+│       │       │   ├── KaTeX_Math-Italic.woff2
+│       │       │   ├── KaTeX_SansSerif-Bold.ttf
+│       │       │   ├── KaTeX_SansSerif-Bold.woff
+│       │       │   ├── KaTeX_SansSerif-Bold.woff2
+│       │       │   ├── KaTeX_SansSerif-Italic.ttf
+│       │       │   ├── KaTeX_SansSerif-Italic.woff
+│       │       │   ├── KaTeX_SansSerif-Italic.woff2
+│       │       │   ├── KaTeX_SansSerif-Regular.ttf
+│       │       │   ├── KaTeX_SansSerif-Regular.woff
+│       │       │   ├── KaTeX_SansSerif-Regular.woff2
+│       │       │   ├── KaTeX_Script-Regular.ttf
+│       │       │   ├── KaTeX_Script-Regular.woff
+│       │       │   ├── KaTeX_Script-Regular.woff2
+│       │       │   ├── KaTeX_Size1-Regular.ttf
+│       │       │   ├── KaTeX_Size1-Regular.woff
+│       │       │   ├── KaTeX_Size1-Regular.woff2
+│       │       │   ├── KaTeX_Size2-Regular.ttf
+│       │       │   ├── KaTeX_Size2-Regular.woff
+│       │       │   ├── KaTeX_Size2-Regular.woff2
+│       │       │   ├── KaTeX_Size3-Regular.ttf
+│       │       │   ├── KaTeX_Size3-Regular.woff
+│       │       │   ├── KaTeX_Size3-Regular.woff2
+│       │       │   ├── KaTeX_Size4-Regular.ttf
+│       │       │   ├── KaTeX_Size4-Regular.woff
+│       │       │   ├── KaTeX_Size4-Regular.woff2
+│       │       │   ├── KaTeX_Typewriter-Regular.ttf
+│       │       │   ├── KaTeX_Typewriter-Regular.woff
+│       │       │   └── KaTeX_Typewriter-Regular.woff2
+│       │       ├── katex.css
+│       │       ├── katex.js
+│       │       ├── katex.min.css
+│       │       ├── katex.min.js
+│       │       ├── katex.mjs
+│       │       └── README.md
+│       └── theme.toml
+└── tsconfig.json
+
+125 directories, 523 files
+

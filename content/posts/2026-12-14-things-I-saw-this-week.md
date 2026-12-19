@@ -1,7 +1,6 @@
 ---
-title: 'Some interesting things I saw on the internet this week'
+title: "Some interesting things I saw on the internet this week"
 date: 2026-12-14
-draft: false
 ---
 
 Like many people, I spend a lot of time on the internet, keeping up with current events and following rabbit holes based on my interests.
