@@ -77,6 +77,7 @@ The server, its configuration and its database live on that machine, not in this
 - `layouts/partials/comments.html` renders the section on posts only; a post opts out with `comments: false` in its front matter.
 - A thread is keyed by the post's path; if a post's URL changes, set `comments_id` to its old path (for example `/posts/old-name/`) to keep its comments.
 - `assets/ts/comments.ts` loads Isso's script and stylesheet from the server only when the reader presses "Show comments", or straight away for a link to one comment (`#isso-N`).
+  It also hides and clears Isso's email and website fields, so the form asks only for an optional name.
 - `static/css/site.css` points Isso's colour variables at the site's theme, so the widget follows dark mode.
 
 New comments wait for approval and nothing announces them: approve or delete them at <https://comments.stevenbuchanan.net/admin/>, whose password is kept outside this repository.
