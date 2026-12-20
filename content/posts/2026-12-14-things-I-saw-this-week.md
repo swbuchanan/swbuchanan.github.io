@@ -7,7 +7,7 @@ Like many people, I spend a lot of time on the internet, keeping up with current
 I may start to keep a small record of some of the interesting things that I come across.
 Here's the first instance.
 
-[https://en.wikipedia.org/wiki/Formal_specification](Formal specification)
+[Formal specification.](https://en.wikipedia.org/wiki/Formal_specification)
 This is just a link to a wikipedia article; I found this page from the page on TLA+.
 Mathematical/formal verification of computer systems is a topic I know basically nothing about, but it seems really interesting and is cleary becoming more important as computers get more powerful and more autonomous and agentic.
 
@@ -37,7 +37,8 @@ I have to admit I find this fairly convincing, but it also seems there are a lot
 
 
 {{< yt id="8WGyKSThjz0" title="Oxford lecture on mathematical models of financial derivatives" >}}
-https://www.youtube.com/watch?v=8WGyKSThjz0
+
+[Oxford lecture on mathematical models of financial derivatives](https://www.youtube.com/watch?v=8WGyKSThjz0)
 
 There is an Oxford lecture series coming out now on mathematical models of financial derivatives.
 This is exactly the material I would like to learn to get into quantitative finance, so I'm happy about this and plan to follow the lectures and take notes as if I were in the class.
@@ -45,7 +46,8 @@ This is exactly the material I would like to learn to get into quantitative fina
 
 
 {{< yt id="z8LU6oyhloM" title="A mathematician calls for condemnation of the behavior of Alpöge and Anthropic regarding the release of mathematical proofs of certain results" >}}
-https://www.youtube.com/watch?v=z8LU6oyhloM
+
+[A mathematician calls for condemnation of the behavior of Alpöge and Anthropic regarding the release of mathematical proofs of certain results](https://www.youtube.com/watch?v=z8LU6oyhloM)
 
 The speaker (Alvaro Lozano-Robledo) argues that the mathematical community should condemn the "anti-scientific" behavior of Levent Alpöge and Anthropic.
 I generally agree with what he's saying, but primarily his complaints have to do with the way that Alpöge is releasing results: without due respect for the mathematical problems, theories, and community, and especially by releasing obfuscated Lean code.
