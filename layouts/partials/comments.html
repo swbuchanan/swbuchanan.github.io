@@ -16,11 +16,7 @@
       data-title="{{ .Title }}"
       data-comments-endpoint="{{ strings.TrimRight "/" $comments.endpoint }}"
     ></div>
-    <p class="post-comments__note">
-      Comments are stored on my own server, not with a third party, and nothing is loaded from it until you ask to see them.
-      A new comment appears once I have approved it.
-      Name, email and website are optional, and an email is never shown.
-    </p>
+    <p class="post-comments__note">Comments are added to a queue for approval.</p>
   </section>
   {{- $options := dict "targetPath" "js/comments.js" "target" "es2018" "minify" hugo.IsProduction }}
   {{- with resources.Get "ts/comments.ts" | js.Build $options | fingerprint }}

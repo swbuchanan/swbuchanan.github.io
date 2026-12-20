@@ -1351,10 +1351,7 @@ canvas {
   line-height: 1.6;
 }
 
-/* Isso floats its Submit, Preview and Edit buttons beside the name, email and
- * website fields, which breaks once the buttons are the site's size. A
- * wrapping row keeps them together at every width, in the order the
- * keyboard reaches them. */
+/* Keep the optional name and buttons in keyboard order as the row wraps. */
 #isso-thread {
   display: flow-root;
 }
@@ -1393,7 +1390,7 @@ canvas {
   display: none;
 }
 
-/* On phones each field takes a row of its own, as in Isso's own layout. */
+/* On phones the name takes a row of its own, as in Isso's own layout. */
 @media (max-width: 37.5rem) {
   #isso-thread .isso-input-wrapper {
     flex-basis: 100%;
