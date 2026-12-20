@@ -44,7 +44,7 @@ This is exactly the material I would like to learn to get into quantitative fina
 
 
 
-{{< yt id ="z8LU6oyhloM" title="A mathematician calls for condemnation of the behavior of Alpöge and Anthropic regarding the release of mathematical proofs of certain results" >}}
+{{< yt id="z8LU6oyhloM" title="A mathematician calls for condemnation of the behavior of Alpöge and Anthropic regarding the release of mathematical proofs of certain results" >}}
 https://www.youtube.com/watch?v=z8LU6oyhloM
 
 The speaker (Alvaro Lozano-Robledo) argues that the mathematical community should condemn the "anti-scientific" behavior of Levent Alpöge and Anthropic.
