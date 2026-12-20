@@ -19,16 +19,25 @@ function loadComments(
 
   // The script can load while the server's API is failing; the form only appears once the API has answered.
   // The watcher stays on after the timeout, so a slow server still clears the message when it does answer.
-  const ready = new MutationObserver(() => {
-    if (thread.querySelector(".isso-postbox")) {
-      ready.disconnect();
+  // Isso reads both fields on submit, even when hidden. Clear saved values in new posts and replies.
+  const forms = new MutationObserver(() => {
+    thread
+      .querySelectorAll<HTMLInputElement>(
+        'input[name="email"]:not(:disabled), input[name="website"]:not(:disabled)',
+      )
+      .forEach((input) => {
+        input.value = "";
+        input.disabled = true;
+        input.closest<HTMLElement>(".isso-input-wrapper")?.style.setProperty("display", "none");
+      });
+    if (!controls.hidden && thread.querySelector(".isso-postbox")) {
       window.clearTimeout(timer);
       say("");
       // The slot kept its height so nothing moved while it was in use; the thread now takes its place.
       controls.hidden = true;
     }
   });
-  ready.observe(thread, { childList: true, subtree: true });
+  forms.observe(thread, { childList: true, subtree: true });
   const timer = window.setTimeout(() => say(UNAVAILABLE), READY_TIMEOUT_MS);
 
   const script = document.createElement("script");
@@ -41,7 +50,7 @@ function loadComments(
   script.async = true;
   script.src = `${endpoint}/js/embed.min.js`;
   script.addEventListener("error", () => {
-    ready.disconnect();
+    forms.disconnect();
     window.clearTimeout(timer);
     say(UNAVAILABLE);
   });
